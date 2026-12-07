@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="handoff_tile">Handoff</string>
+    <string name="handoff_pick">Pasar a una PC</string>
+    <string name="handoff_unreachable">No se puede contactar con la PC</string>
+    <string name="handoff_send">Pasar a la PC</string>
+    <string name="handoff_take">Traer al cel</string>
+    <string name="handoff_shuffle">Aleatorio</string>
+    <string name="handoff_repeat">Repetir</string>
+    <string name="handoff_volume">Volumen de la PC</string>
+    <string name="handoff_close">Cerrar</string>
+    <string name="handoff_idle">Nada sonando en la PC</string>
+    <string name="handoff_failed">La PC no aceptó la orden</string>
+    <string name="handoff_not_youtube">Esta canción no es de YouTube; no se puede pasar</string>
+    <string name="handoff_busy">Cast o el reloj ya está reproduciendo la música</string>
+    <string name="handoff_armed">Enlazado con %1$s. Lo que reproduzcas ahora va para allá.</string>
+    <string name="handoff_playing_on">Sonando en %1$s</string>
+    <string name="handoff_lost">Se perdió la PC. Se detuvo la reproducción.</string>
+    <string name="handoff_forgot">La PC olvidó este cel. Vuelve a emparejarlo.</string>
+    <string name="handoff_searching">Buscando tu PC…</string>
+    <string name="pcaudio_code_title" tools:ignore="MissingTranslation">Emparejar con %1$s</string>
+    <string name="pcaudio_code_hint" tools:ignore="MissingTranslation">Escribe el código de 6 dígitos que muestra la PC.</string>
+    <string name="pcaudio_code_ok" tools:ignore="MissingTranslation">Emparejar</string>
+    <string name="pcaudio_code_bad" tools:ignore="MissingTranslation">Código incorrecto. Revisa la PC e inténtalo de nuevo.</string>
+    <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Demasiados códigos incorrectos. Espera unos 15 segundos y escribe el código nuevo que muestra la PC.</string>
+</resources>

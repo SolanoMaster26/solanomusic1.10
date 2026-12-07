@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="handoff_tile">Handoff</string>
+    <string name="handoff_pick">Hand off to a PC</string>
+    <string name="handoff_unreachable">Can\'t reach the PC</string>
+    <string name="handoff_send">Send to PC</string>
+    <string name="handoff_take">Bring to phone</string>
+    <string name="handoff_shuffle">Shuffle</string>
+    <string name="handoff_repeat">Repeat</string>
+    <string name="handoff_volume">PC volume</string>
+    <string name="handoff_close">Close</string>
+    <string name="handoff_idle">Nothing playing on the PC</string>
+    <string name="handoff_failed">The PC refused that</string>
+    <string name="handoff_not_youtube">This song isn\'t from YouTube, so it can\'t move</string>
+    <string name="handoff_busy">Cast or the watch is already playing the music</string>
+    <string name="handoff_armed">Linked to %1$s. What you play next goes there.</string>
+    <string name="handoff_playing_on">Playing on %1$s</string>
+    <string name="handoff_lost">Lost the PC. Playback stopped.</string>
+    <string name="handoff_forgot">The PC forgot this phone. Pair it again.</string>
+    <string name="handoff_searching">Looking for your PC…</string>
+    <string name="pcaudio_code_title" tools:ignore="MissingTranslation">Pair with %1$s</string>
+    <string name="pcaudio_code_hint" tools:ignore="MissingTranslation">Type the 6-digit code shown on the PC.</string>
+    <string name="pcaudio_code_ok" tools:ignore="MissingTranslation">Pair</string>
+    <string name="pcaudio_code_bad" tools:ignore="MissingTranslation">Wrong code. Check the PC and try again.</string>
+    <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Too many wrong codes. Wait about 15 seconds and type the new code shown on the PC.</string>
+</resources>

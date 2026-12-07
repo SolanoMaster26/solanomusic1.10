@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pcmixer_title">Mezclador de la PC</string>
+    <string name="pcmixer_close">Cerrar</string>
+    <string name="pcmixer_change_pc">Cambiar PC</string>
+    <string name="pcmixer_searching">Buscando Solano Volume en tu WiFi…</string>
+    <string name="pcmixer_not_found">No se encontró Solano Volume en este WiFi.</string>
+    <string name="pcmixer_connected">Conectado a %1$s</string>
+    <string name="pcmixer_unreachable">No se puede llegar a %1$s. ¿Está abierto Solano Volume en la PC?</string>
+    <string name="pcmixer_address_title">Dirección de la PC</string>
+    <string name="pcmixer_address_body">En la PC, abre el menú de la bandeja de Solano Volume (Control desde el celular) para ver la dirección.</string>
+    <string name="pcmixer_address_hint">192.168.1.20:8765</string>
+    <string name="pcmixer_address_invalid">Esa dirección no es válida.</string>
+    <string name="pcmixer_pin_hint">PIN (vacío si no tiene)</string>
+    <string name="pcmixer_pin_needed">La PC pide un PIN.</string>
+    <string name="pcmixer_pin_title">PIN de la PC</string>
+    <string name="pcmixer_save">Guardar</string>
+    <string name="pcmixer_search">Buscar</string>
+    <string name="pcmixer_output">Salida</string>
+    <string name="pcmixer_master">Volumen general</string>
+    <string name="pcmixer_apps">Aplicaciones</string>
+    <string name="pcmixer_no_apps">Ninguna aplicación está sonando.</string>
+    <string name="pcmixer_mic">Micrófono</string>
+</resources>

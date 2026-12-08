@@ -1,5 +1,13 @@
 package com.music.solanomusic.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.music.solanomusic.ui.theme.LocalThemePack
+import com.music.solanomusic.ui.theme.rememberThemeImage
+import com.music.solanomusic.ui.theme.themeColor
 import com.music.solanomusic.R
 
 import androidx.compose.foundation.background
@@ -384,10 +392,28 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
-    val shape = RoundedCornerShape(percent = 50)
+    val themePack = LocalThemePack.current
+    val miniTheme = themePack?.manifest?.mini
+    val shape = miniTheme?.let { RoundedCornerShape(it.corners.coerceIn(0, 32).dp) }
+        ?: RoundedCornerShape(percent = 50)
+    val themeImage = rememberThemeImage(miniTheme?.image?.let { themePack?.file(it) }, 512)
+    val bounce = remember { Animatable(1f) }
+    var lastPlaying by remember { mutableStateOf(isPlaying) }
+    LaunchedEffect(isPlaying) {
+        if (lastPlaying == isPlaying) return@LaunchedEffect
+        lastPlaying = isPlaying
+        if (miniTheme?.bounce == true && !reduceAnimation) {
+            bounce.snapTo(0.93f)
+            bounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f))
+        }
+    }
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
+            .graphicsLayer {
+                scaleX = bounce.value
+                scaleY = bounce.value
+            }
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
@@ -404,7 +430,9 @@ fun MiniPlayer(
             )
             .clip(shape)
             .then(
-                if (reduceDynamicBlur) {
+                if (miniTheme != null) {
+                    Modifier.background(themeColor(miniTheme.color))
+                } else if (reduceDynamicBlur) {
                     Modifier.background(MaterialTheme.colorScheme.surface)
                 } else {
                     Modifier.optimizedHazeEffect(
@@ -413,12 +441,26 @@ fun MiniPlayer(
                     )
                 },
             )
-            .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+            .border(
+                if (miniTheme?.border != null) 1.5.dp else 0.5.dp,
+                miniTheme?.border?.let { themeColor(it) } ?: Color.White.copy(alpha = 0.10f),
+                shape,
+            )
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
             .clickable(onClick = onExpand),
     ) {
+        if (themeImage != null) {
+            Image(
+                bitmap = themeImage,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                alpha = 0.35f,
+                modifier = Modifier.matchParentSize(),
+                alignment = Alignment.Center,
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()

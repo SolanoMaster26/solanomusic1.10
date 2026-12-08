@@ -15,6 +15,59 @@ data class ThemeManifest(
     /** Corner radius in dp for components that follow MaterialTheme.shapes. */
     val corners: Int? = null,
     val font: ThemeFont? = null,
+    /** An image behind the whole app. */
+    val background: ThemeBackgroundSpec? = null,
+    /** Images that float over or under the pages. */
+    val floating: List<ThemeFloatingImage> = emptyList(),
+    val mini: ThemeMiniSpec? = null,
+    val bar: ThemeBarSpec? = null,
+) {
+    /** Every file the manifest points at. */
+    fun files(): List<String> =
+        listOfNotNull(font?.regular, font?.bold, background?.image, mini?.image) + floating.map { it.image }
+}
+
+@Serializable
+data class ThemeBackgroundSpec(val image: String, val dim: Float = 0.35f)
+
+@Serializable
+data class ThemeFloatingImage(
+    val image: String,
+    /** Centre of the image, as a fraction of the screen: 0 is left or top, 1 is right or bottom. */
+    val x: Float,
+    val y: Float,
+    /** Width in dp; the height follows the picture. */
+    val width: Int = 96,
+    val opacity: Float = 1f,
+    val rotation: Float = 0f,
+    /** "float", "drift", "pulse", "spin" or "none". */
+    val animate: String = "float",
+    /** dp for float and drift, percent for pulse. */
+    val amount: Float = 8f,
+    /** One leg of the movement, in milliseconds. */
+    val duration: Int = 2800,
+    /** True draws it over the page instead of behind it. It never takes touches. */
+    val front: Boolean = false,
+)
+
+@Serializable
+data class ThemeMiniSpec(
+    val color: String,
+    val border: String? = null,
+    val corners: Int = 20,
+    /** Decoration drawn inside the bar, behind the buttons. */
+    val image: String? = null,
+    /** A small bounce on play and pause. */
+    val bounce: Boolean = true,
+)
+
+@Serializable
+data class ThemeBarSpec(
+    val color: String,
+    val active: String,
+    val inactive: String,
+    val border: String? = null,
+    val corners: Int = 24,
 )
 
 /** Colours as "#RRGGBB". */
@@ -54,6 +107,16 @@ object ThemeManifestParser {
         require(contrast(argb(c.text), argb(c.background)) >= 3.0) { "El texto no se lee sobre el fondo" }
         require(contrast(argb(c.text), argb(c.surface)) >= 3.0) { "El texto no se lee sobre la superficie" }
         require(contrast(argb(c.text), argb(c.card)) >= 3.0) { "El texto no se lee sobre las tarjetas" }
+        require(manifest.floating.size <= 8) { "Máximo 8 imágenes flotantes" }
+        manifest.mini?.let { mini ->
+            mini.border?.let { argb(it) }
+            require(contrast(argb(c.text), argb(mini.color)) >= 3.0) { "El texto no se lee en el mini reproductor" }
+        }
+        manifest.bar?.let { bar ->
+            bar.border?.let { argb(it) }
+            require(contrast(argb(bar.active), argb(bar.color)) >= 2.0) { "La pestaña activa no se ve en la barra" }
+            require(contrast(argb(bar.inactive), argb(bar.color)) >= 2.0) { "Las pestañas no se ven en la barra" }
+        }
         return manifest
     }
 

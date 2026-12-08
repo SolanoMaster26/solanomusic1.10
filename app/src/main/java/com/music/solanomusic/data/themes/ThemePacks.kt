@@ -80,10 +80,8 @@ object ThemePacks {
         require(file.isFile) { "El zip no trae manifest.json en la raíz" }
         require(file.length() <= MAX_MANIFEST) { "manifest.json es demasiado grande" }
         val pack = ThemePack(ThemeManifestParser.parse(file.readText()), dir)
-        pack.manifest.font?.let { font ->
-            listOfNotNull(font.regular, font.bold).forEach {
-                require(pack.file(it) != null) { "Falta la fuente $it" }
-            }
+        pack.manifest.files().forEach {
+            require(pack.file(it) != null) { "Falta el archivo $it" }
         }
         return pack
     }

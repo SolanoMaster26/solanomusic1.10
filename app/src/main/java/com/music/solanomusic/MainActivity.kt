@@ -1,5 +1,8 @@
 package com.music.solanomusic
 
+import com.music.solanomusic.ui.theme.LocalThemePack
+import com.music.solanomusic.ui.theme.ThemeBackground
+import com.music.solanomusic.ui.theme.ThemeFloating
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -509,7 +512,7 @@ class MainActivity : AppCompatActivity() {
                 // With the glass on, this layer is recorded and then drawn to the screen, so an
                 // opaque floor here covers the user's own background that sits under the pages.
                 val hasCustomBackground by AppSettings.customBackgroundPath.collectAsStateWithLifecycle()
-                val customBackgroundOn = hasCustomBackground != null
+                val customBackgroundOn = hasCustomBackground != null || themePack?.manifest?.background != null
                 val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground, customBackgroundOn) {
                     {
                         if (!customBackgroundOn) drawRect(windowBackground)
@@ -521,6 +524,7 @@ class MainActivity : AppCompatActivity() {
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
+                    LocalThemePack provides themePack,
                 ) {
                 // The window's width, measured rather than asked for.
                 //
@@ -3028,11 +3032,14 @@ private fun SolanoMusicApp(
     // The user's own background (image, GIF or video) has to show through the pages, so the
     // opaque floor below is only laid down when there is none.
     val customBackgroundPath by AppSettings.customBackgroundPath.collectAsStateWithLifecycle()
+    val installedTheme = LocalThemePack.current
+    val themeHasBackground = installedTheme?.manifest?.background != null
+    val themeAnimates = !AppSettings.reduceAnimation.collectAsStateWithLifecycle().value && !coveredByPlayer
     Box(
         Modifier
             .fillMaxSize()
             .background(
-                if (customBackgroundPath != null) androidx.compose.ui.graphics.Color.Transparent
+                if (customBackgroundPath != null || themeHasBackground) androidx.compose.ui.graphics.Color.Transparent
                 else MaterialTheme.colorScheme.background,
             )
             // Nothing of the page under a portrait player that is fully up:
@@ -3048,7 +3055,12 @@ private fun SolanoMusicApp(
             },
     ) {
         // Under every page, but over the window; draws nothing when no file is set.
+        if (themeHasBackground && customBackgroundPath == null) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            ThemeBackground()
+        }
         com.music.solanomusic.ui.components.CustomBackground()
+        ThemeFloating(front = false, animate = themeAnimates)
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
         //
@@ -4534,7 +4546,9 @@ private fun SolanoMusicApp(
                 }
 
                 val miniArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
-                if (glassActive) Column(
+                // A theme that styles the bars draws them on the plain pair, which it can restyle.
+                val themedBars = installedTheme?.manifest?.let { it.mini != null || it.bar != null } == true
+                if (glassActive && !themedBars) Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
@@ -4625,6 +4639,8 @@ private fun SolanoMusicApp(
             }
 
         }
+
+        ThemeFloating(front = true, animate = themeAnimates)
 
         val playerRaised = showNowPlaying && playerSong != null
 

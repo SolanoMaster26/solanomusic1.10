@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "solano_noche",
+  "name": "Solano Noche",
+  "author": "Solano",
+  "dark": true,
+  "colors": {
+    "accent": "#1ED760",
+    "background": "#0B0B0F",
+    "surface": "#121218",
+    "card": "#1C1C26",
+    "text": "#FFFFFF",
+    "textSecondary": "#A7A7B3",
+    "outline": "#2C2C38"
+  },
+  "corners": 18
+}

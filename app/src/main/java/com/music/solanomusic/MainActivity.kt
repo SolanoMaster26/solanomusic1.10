@@ -183,6 +183,8 @@ import com.music.solanomusic.ui.screens.EqualizerPresetPage
 import com.music.solanomusic.ui.screens.SettingsChoicePage
 import com.music.solanomusic.ui.screens.settings.LooksPage
 import com.music.solanomusic.ui.screens.settings.ThemeColorsPage
+import com.music.solanomusic.ui.screens.settings.ThemePacksPage
+import com.music.solanomusic.data.themes.ThemePacks
 import com.music.solanomusic.ui.screens.settings.IconsPage
 import com.music.solanomusic.ui.screens.settings.PlayerLooksPage
 import com.music.solanomusic.ui.components.SpotifyImportAlert
@@ -453,6 +455,7 @@ class MainActivity : AppCompatActivity() {
         JamInviteLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
+        ThemePacks.load(applicationContext)
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
@@ -480,7 +483,9 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
                 applyPerformanceMode(highPerformance, performanceRefreshRate, composeView)
             }
-            val darkTheme = when (theme) {
+            val themePack by ThemePacks.active.collectAsStateWithLifecycle()
+            // An installed theme decides light or dark, so the system bar icons stay readable.
+            val darkTheme = themePack?.manifest?.dark ?: when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
@@ -490,7 +495,7 @@ class MainActivity : AppCompatActivity() {
                 "ARTWORK" -> artworkAccentInt?.let { androidx.compose.ui.graphics.Color(it) }
                 else -> null
             }
-            SolanoMusicTheme(darkTheme = darkTheme, font = appFont, customFontPath = customFontPath, customAccent = themeAccent, pureBlack = pureBlack, systemColors = colorSource == "SYSTEM", highTextContrast = textContrast == "HIGH", textScale = textScale, textWeight = textWeight, textSpacing = textSpacing) {
+            SolanoMusicTheme(darkTheme = darkTheme, font = appFont, customFontPath = customFontPath, customAccent = themeAccent, pureBlack = pureBlack, systemColors = colorSource == "SYSTEM", highTextContrast = textContrast == "HIGH", textScale = textScale, textWeight = textWeight, textSpacing = textSpacing, themePack = themePack) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for SolanoMusic, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -3409,6 +3414,8 @@ private fun SolanoMusicApp(
                             )
                         } else if (pageRoute == AppRoute.SettingsLooks) {
                             LooksPage(contentPadding = listPadding)
+                        } else if (pageRoute == AppRoute.SettingsThemePacks) {
+                            ThemePacksPage(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.SettingsThemeColors) {
                             ThemeColorsPage(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.SettingsIcons) {
@@ -4145,6 +4152,7 @@ private fun SolanoMusicApp(
                         is AppRoute.SettingsChoice -> stringResource(route.choice.title)
                         AppRoute.SettingsLooks -> stringResource(R.string.looks)
                         AppRoute.SettingsThemeColors -> stringResource(R.string.theme_and_colors)
+                        AppRoute.SettingsThemePacks -> stringResource(R.string.theme_packs)
                         AppRoute.SettingsIcons -> stringResource(R.string.icons_and_shapes)
                         AppRoute.SettingsPlayerLooks -> stringResource(R.string.player_appearance)
                         AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)

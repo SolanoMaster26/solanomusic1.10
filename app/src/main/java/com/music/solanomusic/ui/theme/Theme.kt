@@ -3,7 +3,10 @@ package com.music.solanomusic.ui.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -21,12 +24,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import java.io.File
 import com.music.solanomusic.R
 import com.music.solanomusic.data.settings.AppFont
+import com.music.solanomusic.data.themes.ThemeManifestParser
+import com.music.solanomusic.data.themes.ThemePack
 
 // Apple Music's signature red. No longer the primary accent, but kept for the
 // spots (Replay's rank badge) that want that specific red regardless of theme.
@@ -190,6 +196,45 @@ private fun Typography.withTypeSettings(weight: String, spacing: String): Typogr
     )
 }
 
+/** Every colour role from a theme's seven colours, so no component keeps a default. */
+private fun ColorScheme.withPack(pack: ThemePack): ColorScheme {
+    val c = pack.manifest.colors
+    fun color(value: String) = Color(ThemeManifestParser.argb(value))
+    val accent = color(c.accent)
+    val onAccent = if (accent.luminance() > 0.18f) Color.Black else Color.White
+    val background = color(c.background)
+    val surface = color(c.surface)
+    val card = color(c.card)
+    val text = color(c.text)
+    val secondaryText = color(c.textSecondary)
+    val outline = color(c.outline)
+    return copy(
+        primary = accent, onPrimary = onAccent, primaryContainer = card, onPrimaryContainer = text,
+        secondary = accent, onSecondary = onAccent, secondaryContainer = card, onSecondaryContainer = text,
+        tertiary = accent, onTertiary = onAccent, tertiaryContainer = card, onTertiaryContainer = text,
+        background = background, onBackground = text,
+        surface = surface, onSurface = text,
+        surfaceVariant = card, onSurfaceVariant = secondaryText,
+        surfaceTint = accent, inversePrimary = accent,
+        inverseSurface = text, inverseOnSurface = background,
+        surfaceBright = card, surfaceDim = background,
+        surfaceContainerLowest = background, surfaceContainerLow = surface,
+        surfaceContainer = surface, surfaceContainerHigh = card, surfaceContainerHighest = card,
+        outline = outline, outlineVariant = outline,
+    )
+}
+
+private fun shapesFor(corners: Int): Shapes {
+    val r = corners.coerceIn(0, 32)
+    return Shapes(
+        extraSmall = RoundedCornerShape((r / 4).dp),
+        small = RoundedCornerShape((r / 2).dp),
+        medium = RoundedCornerShape(r.dp),
+        large = RoundedCornerShape((r * 4 / 3).dp),
+        extraLarge = RoundedCornerShape((r * 2).dp),
+    )
+}
+
 @Composable
 fun SolanoMusicTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -202,6 +247,7 @@ fun SolanoMusicTheme(
     textScale: Float = 1f,
     textWeight: String = "NORMAL",
     textSpacing: String = "NORMAL",
+    themePack: ThemePack? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -209,7 +255,23 @@ fun SolanoMusicTheme(
     val customFontFamily = remember(customFontPath) {
         customFontPath?.let { path -> runCatching { FontFamily(Font(file = File(path), weight = FontWeight.W400)) }.getOrNull() }
     }
+    val packFontFamily = remember(themePack) {
+        themePack?.let { pack ->
+            pack.manifest.font?.let { font ->
+                runCatching {
+                    FontFamily(
+                        listOfNotNull(
+                            pack.file(font.regular)?.let { Font(file = it, weight = FontWeight.W400) },
+                            font.bold?.let { pack.file(it) }?.let { Font(file = it, weight = FontWeight.W700) },
+                        ),
+                    )
+                }.getOrNull()
+            }
+        }
+    }
+    val corners = themePack?.manifest?.corners
     MaterialTheme(
+        shapes = if (corners != null) shapesFor(corners) else Shapes(),
         colorScheme = (if (dynamic) {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else if (darkTheme) DarkColors else LightColors).let { base ->
@@ -223,14 +285,15 @@ fun SolanoMusicTheme(
                 background = if (darkTheme && pureBlack) Color.Black else base.background,
                 surface = if (darkTheme && pureBlack) Color.Black else base.surface,
             )
-        },
+        }.let { own -> if (themePack != null) own.withPack(themePack) else own },
         typography = (when (font) {
             AppFont.DEFAULT -> SolanoMusicTypography
             AppFont.LEGACY -> LegacyTypography
             AppFont.SERIF -> SolanoMusicTypography.withFamily(FontFamily.Serif)
             AppFont.MONOSPACE -> SolanoMusicTypography.withFamily(FontFamily.Monospace)
             AppFont.CUSTOM -> customFontFamily?.let(SolanoMusicTypography::withFamily) ?: SolanoMusicTypography
-        }).withTypeSettings(textWeight, textSpacing).scaled(textScale.coerceIn(0.85f, 1.25f)),
+        }).let { own -> packFontFamily?.let(own::withFamily) ?: own }
+            .withTypeSettings(textWeight, textSpacing).scaled(textScale.coerceIn(0.85f, 1.25f)),
         content = content,
     )
 }

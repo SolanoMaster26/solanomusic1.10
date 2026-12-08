@@ -62,6 +62,7 @@ sealed interface AppRoute {
     /** Prism-compatible community Looks and appearance pages. */
     data object SettingsLooks : AppRoute
     data object SettingsThemeColors : AppRoute
+    data object SettingsThemePacks : AppRoute
     data object SettingsIcons : AppRoute
     data object SettingsPlayerLooks : AppRoute
 

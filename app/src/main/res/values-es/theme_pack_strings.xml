@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_packs">Temas</string>
+    <string name="theme_packs_subtitle">Instala un tema desde un archivo zip</string>
+    <string name="theme_pack_none">Usando el diseño normal</string>
+    <string name="theme_pack_active">%1$s %2$s</string>
+    <string name="theme_pack_install">Instalar tema (.zip)</string>
+    <string name="theme_pack_remove">Volver al diseño normal</string>
+    <string name="theme_pack_failed">No se pudo instalar el tema: %1$s</string>
+</resources>

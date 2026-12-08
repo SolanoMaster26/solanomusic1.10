@@ -1,5 +1,7 @@
 package com.music.solanomusic.ui.components
 
+import com.music.solanomusic.ui.theme.LocalThemePack
+import com.music.solanomusic.ui.theme.themeColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -184,7 +186,9 @@ fun FloatingBottomBar(
     /** Called when the user taps the currently active tab (scroll-to-top). */
     onActiveTabTap: () -> Unit = {},
 ) {
-    val pillShape = RoundedCornerShape(percent = 50)
+    val barTheme = LocalThemePack.current?.manifest?.bar
+    val pillShape = barTheme?.let { RoundedCornerShape(it.corners.coerceIn(0, 40).dp) }
+        ?: RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
@@ -256,7 +260,9 @@ fun FloatingBottomBar(
             .fillMaxWidth()
             .clip(pillShape)
             .then(
-                if (reduceDynamicBlur) {
+                if (barTheme != null) {
+                    Modifier.background(themeColor(barTheme.color))
+                } else if (reduceDynamicBlur) {
                     Modifier.background(container)
                 } else if (useGlass) {
                     Modifier.liquidGlass(shape = pillShape)
@@ -267,7 +273,11 @@ fun FloatingBottomBar(
                     )
                 },
             )
-            .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, pillShape)
+            .border(
+                GLASS_EDGE_WIDTH,
+                barTheme?.border?.let { themeColor(it) } ?: GLASS_EDGE_COLOR,
+                pillShape,
+            )
             .padding(horizontal = PILL_INSET, vertical = PILL_INSET),
     ) {
         if (tabWidthPx > 0f) {
@@ -286,7 +296,10 @@ fun FloatingBottomBar(
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
                     .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .background(
+                        (barTheme?.let { themeColor(it.active) } ?: MaterialTheme.colorScheme.primary)
+                            .copy(alpha = 0.14f),
+                    ),
             )
         }
 
@@ -350,8 +363,8 @@ fun FloatingBottomBar(
                     tab = tab,
                     selected = index == selectedIndex,
                     glassSpec = glassSpec,
-                    selectedTint = adaptiveTint,
-                    unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
+                    selectedTint = barTheme?.let { themeColor(it.active) } ?: adaptiveTint,
+                    unselectedTint = barTheme?.let { themeColor(it.inactive) } ?: adaptiveTint?.copy(alpha = 0.65f),
                     onClick = { onTabSelected(index) },
                     onActiveTabTap = onActiveTabTap,
                     modifier = Modifier.weight(1f),

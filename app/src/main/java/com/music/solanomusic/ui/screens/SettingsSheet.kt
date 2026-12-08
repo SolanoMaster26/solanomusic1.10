@@ -1133,6 +1133,9 @@ fun SettingsScreen(
             row(stringResource(R.string.looks), "prism", "community", "code") {
                 SettingsRow(icon = Icons.Rounded.AutoAwesome, title = stringResource(R.string.looks), subtitle = stringResource(R.string.looks_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsLooks) })
             }
+            row(stringResource(R.string.theme_packs), "theme", "zip") {
+                SettingsRow(icon = Icons.Rounded.Palette, title = stringResource(R.string.theme_packs), subtitle = stringResource(R.string.theme_packs_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsThemePacks) })
+            }
             row(stringResource(R.string.theme_and_colors), "color", "accent", "black") {
                 SettingsRow(icon = Icons.Rounded.Palette, title = stringResource(R.string.theme_and_colors), subtitle = stringResource(R.string.theme_and_colors_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsThemeColors) })
             }

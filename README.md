@@ -1,21 +1,27 @@
 <div align="center">
 
 <br/>
-<br/>
 
 <img src="Logo.png" alt="SolanoMusic app icon" width="200" />
 
 # SolanoMusic
 
-### Aesthetic YouTube Music Client
+### The aesthetic YouTube Music client you can make your own
+
+Lossless playback · a player that changes shape · themes you can draw · your PC as a speaker
 
 <br/>
+
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)](#download)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](#build-from-source)
+[![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Espa%C3%B1ol-orange?style=flat-square)](#)
 
 > Fork of [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh, released under the GPLv3.
 
 <br/>
 
-[**Download**](#download) · [**Features**](#features) · [**Contributing**](#contributing) · [**Disclaimer**](#disclaimer)
+[**Download**](#download) · [**Highlights**](#highlights) · [**Features**](#features) · [**Build**](#build-from-source) · [**Contributing**](#contributing) · [**Disclaimer**](#disclaimer)
 
 <br/>
 
@@ -30,52 +36,137 @@
 
 <img src="Banner.png" alt="SolanoMusic banner" width="100%" />
 
+</div>
+
+<!--
+  Screenshots: drop your images in a "screenshots" folder and uncomment.
+  <p align="center">
+    <img src="screenshots/flow.png" width="23%" />
+    <img src="screenshots/turntable.png" width="23%" />
+    <img src="screenshots/timeline.png" width="23%" />
+    <img src="screenshots/wheel.png" width="23%" />
+  </p>
+-->
+
+## Highlights
+
+| | |
+|---|---|
+| 🎛️ **Eight player styles** | Flow, Turntable, Poster, Timeline, Lyrics stage, Big clock, Click wheel, plus the classic screen. Long-press an empty spot in the player to switch on the fly. |
+| 🎨 **Themes without code** | Install, download or draw your own theme with a single `manifest.json`: stickers, cover frames, title plates, image progress bars, lyric boxes. |
+| 🪞 **Looks** | One snapshot of theme, colours, player and icons. Share it as a code or a `.prismlook` file. |
+| 🖥️ **Hand off to your PC** | Send the song and your queue to a paired PC over Wi-Fi, bring it back, and control the PC's volume mixer from the phone. |
+| 💿 **Hi-Res lossless** | FLAC/ALAC from a module source, bit-perfect USB DAC output, crossfade, Automix. |
+| 🪪 **SolanoMusic Pass** | A collectible listening ID with tiers, printed only on your device. |
+
+---
+
+<div align="center">
+
 <h1><a id="features"></a>Features</h1>
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-
-#### Playback
-- **Search, browse and play** anything available on YouTube Music.
-- **Hi-Res lossless audio** — FLAC/ALAC from a configured module source, with YouTube Music as fallback.
-- **Gapless playback with true crossfade**, adjustable 0–12s.
-- **Automix [Beta]** — DJ-style transitions with beat-matching and tempo-stretching.
-- **Offline downloads** — save tracks with embedded metadata.
-- **Local music library** integration.
-- **Background playback** via a proper foreground media session.
-- **Apple-like lyrics animation** — credit to [binimum](https://github.com/binimum/am-lyrics).
-
-#### Connectivity & Accounts
-- **Sign in with your Google account** for personalized content.
-- **Spotify integration** — connect your account to play your playlists and Liked Songs.
-- **Discord Rich Presence** — in-app login, live track/artist/album and progress.
-- **Scrobbling** to Last.fm and ListenBrainz.
-- **Pluggable sources** — add, edit, test and health-check module sources.
-
-    </td>
-    <td width="50%" valign="top">
-
-#### Experience
-- **Animated album canvas** — motion artwork on the now-playing screen.
-- **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
-- **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net) and [Genius](https://genius.com).
-- **Dynamic, artwork-driven theming** — Material palette extracted from album art.
-- **Frosted-glass UI** — Telegram-style translucent bars via Haze, Material 3 theming.
-
-#### Controls & Tweaks
-- **Per-network audio quality** — separate quality ceilings for Wi-Fi and mobile data.
-- **Playback speed control** (0.5×–2.0×) and **skip silence**.
-- **Sleep timer** — fixed presets or "stop after this track".
-- **System equalizer** integration.
-- **Bit-perfect USB exclusive output** — sends lossless tracks to a USB DAC unchanged, at each track's own rate and bit depth. Thanks to [Mornye](https://github.com/mornyeapp/Mornye) for the reference.
-- **Stats for nerds** — codec, bit depth, sample rate, and more on the now-playing screen.
-
-    </td>
-  </tr>
-</table>
-
 </div>
+
+### 🎛️ Player styles
+
+Pick how the full-screen player looks in **Settings → Appearance → Player**. Every style keeps lyrics, the queue and every menu working.
+
+| Style | What it does |
+|---|---|
+| **Default** | The usual player: cover card, title and controls. |
+| **Flow** | Full-screen cover, big synced lyrics on top, the controls in a column on the right. |
+| **Turntable** | The cover becomes the record label, the arm is the progress bar. Drag the record to seek. |
+| **Poster** | The cover cropped into a big circle with a progress ring around it and big lyrics below. |
+| **Timeline** | The screen splits between what you heard and what is left, with the times on the line. Drag it to seek. |
+| **Lyrics stage** | The lyrics take the whole stage; the cover and controls stay discreet. |
+| **Big clock** | A calm, oversized clock for the bedside, with the song small underneath. |
+| **Click wheel** | A tiny screen and a wheel: spin your finger around it to seek, tap its sides to play, skip or open the menu. |
+
+Also in the player:
+
+- **Cover skins**: dress the cover as a **vinyl record**, a **cassette** or a **little TV**. When a video or canvas is the cover, the skin steps aside so nothing goes black.
+- **Eight progress bar styles**: Thin, Pill, Classic, Thread, Bold, Indicator, Waveform and Ribbons. Or choose **Follow the theme** and let the theme decide the style, height and images.
+- **Transport button styles**: Prism, Classic disc and Outlined ring, with your own button colour on top of any theme.
+- Your chosen style always wins over the theme, so a framed polaroid theme never fights a layout.
+
+### 🎨 Themes
+
+A theme is a folder with a `manifest.json` and some images. **No code ever runs.**
+
+- **Theme hub** with three tabs: *My themes*, *Download* and *Customize*.
+- **Styles carousel** in Settings: swipe through the normal look and every installed theme, then tap **Set** or **Edit**.
+- **Built-in themes**: Noche, Claro, AMOLED and Spot.
+- **Community catalog**: browse and install themes from the [solano-temas](https://github.com/SolanoMaster26/solano-temas) gallery.
+- **Visual editor** that exports your theme as a zip.
+- What a theme can change:
+  - floating stickers, anchored to any edge or corner of the screen, GIF/WebP animation included
+  - cover **shape, glow, scale, rotation and offset**, and the **cover frame** (a polaroid, for example)
+  - **title and artist plates**, the **controls dock**, a custom **lyric strip** and **lyric panel** shape
+  - **progress bar images**, play button colour and background
+- Two complete examples live in [`examples/themes`](examples/themes): `solano_noche` and `vivarium_zine`.
+
+### 🪞 Looks and appearance
+
+- **Looks**: named snapshots of theme, colours, player, text and icons. Apply a built-in one or browse the **Prism community** gallery.
+- **Share anywhere**: copy a look as a `PRISMLOOK1:` code, paste one from the clipboard, or import and export `.prismlook` files (assets are size- and hash-verified).
+- **Theme & colours**: light, dark or pure black, and an accent taken from the artwork, a custom colour, or the system.
+- **Icons page**: choose the icon pack, weight, fill, rounded corners and the "liked" star.
+- **Custom background**: your own image, animated GIF/WebP or a short muted looping video behind the whole app, with an adjustable dim so text stays readable.
+- **Home greeting**: a warm hello with your first name and a kind phrase that stays put until you reopen the app.
+
+### 🖥️ PC audio
+
+SolanoMusic talks to its desktop companions over your local network (found automatically via mDNS, paired with a 6-digit code).
+
+- **Handoff**: send the current song and the rest of your queue to a paired PC, or bring it back to the phone. Shuffle, repeat and PC volume are controlled from the phone. Quick Settings tile included.
+- **PC mixer** (Solano Volume): master volume, per-app volume, output device and microphone, all from the phone. Connect by discovery or by typing the address and PIN.
+- In a **Listen Together** party you can lower the app's own level without touching the system volume.
+
+### 🪪 SolanoMusic Pass
+
+Your listening identity as a pass: pick the name it shows, even when you are signed in, and watch the tier change (Silver, Gold, Black, plus Founder and Creator badges). It is printed only on your device.
+
+### 🎧 Playback
+
+- **Search, browse and play** anything available on YouTube Music.
+- **Hi-Res lossless audio**: FLAC/ALAC from a configured module source, with YouTube Music as fallback.
+- **Bit-perfect USB exclusive output**: sends lossless tracks to a USB DAC unchanged, at each track's own rate and bit depth. Thanks to [Mornye](https://github.com/mornyeapp/Mornye) for the reference.
+- **Gapless playback with true crossfade**, adjustable 0–12 s.
+- **Automix [Beta]**: DJ-style transitions with beat-matching and tempo-stretching.
+- **Offline downloads** with embedded metadata, and **local music library** integration.
+- **Playback speed** (0.5×–2.0×), **skip silence**, **sleep timer** and **system equalizer**.
+- **Per-network audio quality**: separate ceilings for Wi-Fi and mobile data.
+- **Queue undo**: changed the queue by mistake? Undo it.
+- **Stats for nerds**: codec, bit depth, sample rate and more on the now-playing screen.
+- **Background playback** through a proper foreground media session, and Cast support.
+
+### 📝 Lyrics
+
+- **Word-synced lyrics** with word/syllable-level highlighting from multiple providers.
+- **Apple-like lyrics animation**, credit to [binimum](https://github.com/binimum/am-lyrics).
+- **On-demand translation** with timing projection, see [Lyrics Translation](docs/LYRICS_TRANSLATION.md).
+- **Providers**: [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net) and [Genius](https://genius.com).
+
+### 🔗 Connectivity and accounts
+
+- **Sign in with your Google account** for personalized content.
+- **Spotify integration**: play your playlists and Liked Songs.
+- **Discord Rich Presence** with in-app login, live track, artist, album and progress.
+- **Scrobbling** to Last.fm and ListenBrainz.
+- **Listen Together**: play in sync with friends. The party server is in [`backend`](backend/README.md).
+- **Pluggable sources**: add, edit, test and health-check module sources.
+- **Backup** your data and **update checker** built into Settings.
+
+### ✨ Experience
+
+- **Animated album canvas**: motion artwork on the now-playing screen.
+- **Dynamic, artwork-driven theming**: a Material palette extracted from album art.
+- **Frosted-glass UI**: translucent bars via Haze, Material 3 theming.
+- **Two languages**: English and Español.
+
+### 📱 Beyond the phone
+
+This repository also carries the other SolanoMusic clients: [`tv`](tv) (Android TV), [`wearos`](wearos) (Wear OS), [`web`](web) (web app and browser extension) and the [`backend`](backend) party server.
 
 ---
 
@@ -83,12 +174,32 @@
 
 <h1><a id="download"></a>Download</h1>
 
-<a href="https://github.com/kushagrasinghx/BitChord/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
+<a href="https://github.com/SolanoMaster26/solanomusic1.10/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
 
-Grab the latest signed APK from the [Releases](https://github.com/kushagrasinghx/BitChord/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
-
+Grab the latest signed APK from the [Releases](https://github.com/SolanoMaster26/solanomusic1.10/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
 
 </div>
+
+---
+
+<h1><a id="build-from-source"></a>Build from source</h1>
+
+Requirements: Android Studio (recent stable) and JDK 17.
+
+```bash
+git clone https://github.com/SolanoMaster26/solanomusic1.10.git
+cd solanomusic1.10
+./gradlew :app:assembleProdDebug
+```
+
+The project has two variants so that you can test a build next to your stable one:
+
+| Variant | Package | App name |
+|---|---|---|
+| `prod` | `com.music.solanomusic` | SolanoMusic |
+| `dev` | `com.dev.solanomusic` | SolanoMusic Dev |
+
+Use `:app:assembleDevDebug` to install the dev build alongside the production app without overwriting it. For signed release builds, copy `keystore.properties.example` to `keystore.properties` and fill it in.
 
 ---
 
@@ -97,6 +208,8 @@ Grab the latest signed APK from the [Releases](https://github.com/kushagrasinghx
 <h1><a id="contributing"></a>Contributing</h1>
 
 We welcome contributions to SolanoMusic! Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a Pull Request.
+
+Want to share a theme? Make one following [`examples/themes`](examples/themes) and the notes in [`docs`](docs).
 
 [**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Additional Docs**](ADDITIONAL.md)
 
@@ -110,11 +223,9 @@ We welcome contributions to SolanoMusic! Please review our [Contributing Guide](
 
 ---
 
----
-
 <div align="center">
 
-<h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
+<h1><a id="disclaimer"></a>Disclaimer &amp; Legal Notice</h1>
 
 SolanoMusic is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
 
@@ -132,5 +243,7 @@ SolanoMusic is an independent, community-driven third-party audio player and cli
 <h1><a id="license"></a>License</h1>
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
+
+Built on [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh.
 
 </div>

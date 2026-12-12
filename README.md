@@ -8,7 +8,7 @@
 
 ### The aesthetic YouTube Music client you can make your own
 
-Lossless playback · a player that changes shape · themes you can draw · your PC as a speaker
+Lossless playback · a player that changes shape · themes you can draw · hand off to your PC
 
 <br/>
 
@@ -53,7 +53,7 @@ Lossless playback · a player that changes shape · themes you can draw · your 
 | 🎛️ **Eight player styles** | Flow, Turntable, Poster, Timeline, Lyrics stage, Big clock, Click wheel, plus the classic screen. Long-press an empty spot in the player to switch on the fly. |
 | 🎨 **Themes without code** | Install, download or draw your own theme with a single `manifest.json`: stickers, cover frames, title plates, image progress bars, lyric boxes. |
 | 🪞 **Looks** | One snapshot of theme, colours, player and icons. Share it as a code or a `.prismlook` file. |
-| 🖥️ **Hand off to your PC** | Send the song and your queue to a paired PC over Wi-Fi, bring it back, and control the PC's volume mixer from the phone. |
+| 🖥️ **Hand off to your PC** | Send the song and your queue to a paired PC over Wi-Fi, bring it back, and control the PC's volume mixer from the phone. Needs a companion program on the PC. |
 | 💿 **Hi-Res lossless** | FLAC/ALAC from a module source, bit-perfect USB DAC output, crossfade, Automix. |
 | 🪪 **SolanoMusic Pass** | A collectible listening ID with tiers, printed only on your device. |
 
@@ -116,7 +116,10 @@ A theme is a folder with a `manifest.json` and some images. **No code ever runs.
 
 SolanoMusic talks to its desktop companions over your local network (found automatically via mDNS, paired with a 6-digit code).
 
-- **Handoff**: send the current song and the rest of your queue to a paired PC, or bring it back to the phone. Shuffle, repeat and PC volume are controlled from the phone. Quick Settings tile included.
+> [!NOTE]
+> These features need a companion program running on your PC. It is not included in the APK or in this repository.
+
+- **Handoff** (experimental): send the current song and the rest of your queue to a paired PC, or bring it back to the phone. Shuffle, repeat and PC volume are controlled from the phone. Quick Settings tile included.
 - **PC mixer** (Solano Volume): master volume, per-app volume, output device and microphone, all from the phone. Connect by discovery or by typing the address and PIN.
 - In a **Listen Together** party you can lower the app's own level without touching the system volume.
 

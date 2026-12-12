@@ -15,9 +15,7 @@ Lossless playback · a player that changes shape · themes you can draw · your 
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)](#download)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](#build-from-source)
-[![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Espa%C3%B1ol-orange?style=flat-square)](#)
-
-> Fork of [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh, released under the GPLv3.
+[![Languages](https://img.shields.io/badge/languages-18-orange?style=flat-square)](#)
 
 <br/>
 
@@ -138,7 +136,10 @@ Your listening identity as a pass: pick the name it shows, even when you are sig
 - **Per-network audio quality**: separate ceilings for Wi-Fi and mobile data.
 - **Queue undo**: changed the queue by mistake? Undo it.
 - **Stats for nerds**: codec, bit depth, sample rate and more on the now-playing screen.
-- **Background playback** through a proper foreground media session, and Cast support.
+- **DSD playback** for high-resolution audio files.
+- **Spatial audio** that widens stereo tracks for a more immersive feel.
+- **Background playback** through a proper foreground media session, **Cast** and **Android Auto** support.
+- **Home-screen widgets** in three shapes (square, wide and pill) and a **Quick Settings tile** to control playback.
 
 ### 📝 Lyrics
 
@@ -154,19 +155,25 @@ Your listening identity as a pass: pick the name it shows, even when you are sig
 - **Discord Rich Presence** with in-app login, live track, artist, album and progress.
 - **Scrobbling** to Last.fm and ListenBrainz.
 - **Listen Together**: play in sync with friends. The party server is in [`backend`](backend/README.md).
-- **Pluggable sources**: add, edit, test and health-check module sources.
-- **Backup** your data and **update checker** built into Settings.
+- **Pluggable sources**: add, edit, test and health-check module sources. Module sources run in a sandbox, and add-on sources talk to a server you choose.
+- **More places to listen from**: JioSaavn, your **WebDAV** server (with uploads), **SMB** network shares and your local library.
+- **Google Drive backup** for your data, and an **update checker** built into Settings.
 
 ### ✨ Experience
 
-- **Animated album canvas**: motion artwork on the now-playing screen.
+- **Animated album canvas**: motion artwork on the now-playing screen, including the looping video some releases ship instead of a still sleeve.
 - **Dynamic, artwork-driven theming**: a Material palette extracted from album art.
 - **Frosted-glass UI**: translucent bars via Haze, Material 3 theming.
-- **Two languages**: English and Español.
+- **18 languages**: English plus Deutsch, Español, Français, עברית, हिन्दी, Bahasa Indonesia, Italiano, 日本語, 한국어, Polski, Português, Русский, ไทย, Türkçe, Tiếng Việt and Chinese (Simplified and Traditional).
 
 ### 📱 Beyond the phone
 
-This repository also carries the other SolanoMusic clients: [`tv`](tv) (Android TV), [`wearos`](wearos) (Wear OS), [`web`](web) (web app and browser extension) and the [`backend`](backend) party server.
+This repository carries every SolanoMusic client, not only the phone app.
+
+- **📺 SolanoMusic TV** ([`tv`](tv)): an Android TV / Google TV interface built for the remote, with home, library, search, settings, a full-screen now-playing view with synced lyrics, display refresh-rate switching, spatial audio and QR-code sign-in.
+- **⌚ SolanoMusic for Wear OS** ([`wearos`](wearos)): a watch remote with now playing, play/pause with a progress ring, skip, Up Next, shuffle, repeat, the phone's volume on the crown or bezel and an always-on player. The watch can also be the speaker, with no network or account of its own.
+- **🌐 SolanoMusic Web** ([`web`](web)): a web player (React, TypeScript, Vite) plus a companion browser extension for Chromium and Firefox.
+- **🎉 Listen Together server** ([`backend`](backend)): the Go party server behind synced listening. Create a six-character code and up to five signed-in devices play the same thing at the same time, and anyone in the party can control it.
 
 ---
 
@@ -213,12 +220,6 @@ Want to share a theme? Make one following [`examples/themes`](examples/themes) a
 
 [**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Additional Docs**](ADDITIONAL.md)
 
-### Thanks to the BitChord contributors ❤
-
-<a href="https://github.com/kushagrasinghx/BitChord/graphs/contributors">
-  <img src="https://raw.githubusercontent.com/kushagrasinghx/BitChord/contributors/contributors.svg" />
-</a>
-
 </div>
 
 ---
@@ -244,6 +245,12 @@ SolanoMusic is an independent, community-driven third-party audio player and cli
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
 
-Built on [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh.
+</div>
+
+---
+
+<div align="center">
+
+<sub>SolanoMusic is a fork of <a href="https://github.com/kushagrasinghx/BitChord">BitChord</a> by Kushagra Singh, released under the GPLv3.</sub>
 
 </div>

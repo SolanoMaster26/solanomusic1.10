@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "solano-claro",
+  "name": "Solano Claro",
+  "author": "Solano",
+  "dark": false,
+  "colors": {
+    "accent": "#5B4BFF",
+    "background": "#F5F5FA",
+    "surface": "#F5F5FA",
+    "card": "#F5F5FA",
+    "text": "#1A1A24",
+    "textSecondary": "#5C5C70",
+    "outline": "#D6D6E0"
+  },
+  "corners": 16,
+  "player": {
+    "buttons": { "color": "#1A1A24", "accent": "#5B4BFF", "style": "PRISM", "shape": "circle", "playColor": "#5B4BFF" },
+    "progress": { "active": "#5B4BFF", "inactive": "#D6D6E0", "style": "PILL" },
+    "cover": { "shape": "rounded", "rotate": true, "glow": "#5B4BFF", "glowRadius": 16, "scale": 1.0 }
+  },
+  "mini": { "color": "#F5F5FA", "corners": 22, "bounce": true },
+  "bar": { "color": "#F5F5FA", "active": "#5B4BFF", "inactive": "#6E6E80", "corners": 24 }
+}

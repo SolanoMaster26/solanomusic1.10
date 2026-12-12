@@ -93,6 +93,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val scrubberStyle get() = AppSettings.scrubberStyle
         override val scrubberColorMode get() = AppSettings.scrubberColorMode
         override val artworkSkin get() = AppSettings.artworkSkin
+        override val playerLayout get() = AppSettings.playerLayout
+        override fun setPlayerLayout(id: String) { AppSettings.setPlayerLayout(id) }
         override val scrubberColor get() = AppSettings.scrubberColor
         override val playerButtonColor get() = AppSettings.playerButtonColor
         override val iconLikeStar get() = AppSettings.iconLikeStar

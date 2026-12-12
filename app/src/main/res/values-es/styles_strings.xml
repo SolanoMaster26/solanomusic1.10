@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish: la página Estilos (desliza por los temas instalados) -->
+<resources>
+    <string name="styles">Estilos</string>
+    <string name="styles_subtitle">Desliza entre tus temas y elige uno</string>
+    <string name="styles_edit">Editar</string>
+    <string name="styles_set">Establecer</string>
+    <string name="styles_in_use">En uso</string>
+    <string name="styles_default">Diseño normal</string>
+    <string name="styles_default_subtitle">El diseño propio de la app</string>
+    <string name="styles_applied">Estilo establecido: %1$s</string>
+</resources>

@@ -666,6 +666,15 @@ object AppSettings {
     val transportStyle = MutableStateFlow("PRISM")
     val scrubberStyle = MutableStateFlow("THIN")
     val scrubberColorMode = MutableStateFlow("DEFAULT")
+    /** Full-player layout id (see PlayerLayout in sharedUi). Text, so the shared UI can read it. */
+    val playerLayout = MutableStateFlow("DEFAULT")
+
+    fun setPlayerLayout(value: String) {
+        val safe = com.music.solanomusic.ui.player.PlayerLayout.from(value).id
+        playerLayout.value = safe
+        prefs.edit().putString(KEY_PLAYER_LAYOUT, safe).apply()
+    }
+
     val artworkSkin = MutableStateFlow("NONE")
     /** The user's own background file (image, GIF/WebP or video), copied into app storage. */
     val customBackgroundPath = MutableStateFlow<String?>(null)
@@ -1225,6 +1234,7 @@ object AppSettings {
         scrubberStyle.value = prefs.getString(KEY_SCRUBBER_STYLE, "THIN") ?: "THIN"
         scrubberColorMode.value = prefs.getString(KEY_SCRUBBER_COLOR_MODE, "DEFAULT") ?: "DEFAULT"
         artworkSkin.value = prefs.getString(KEY_ARTWORK_SKIN, "NONE") ?: "NONE"
+        playerLayout.value = com.music.solanomusic.ui.player.PlayerLayout.from(prefs.getString(KEY_PLAYER_LAYOUT, null)).id
         customBackgroundPath.value = prefs.getString(KEY_CUSTOM_BG_PATH, null)?.takeIf { java.io.File(it).isFile }
         customBackgroundVideo.value = prefs.getBoolean(KEY_CUSTOM_BG_VIDEO, false)
         customBackgroundDim.value = prefs.getFloat(KEY_CUSTOM_BG_DIM, 0.35f).coerceIn(0f, 0.9f)
@@ -1978,7 +1988,7 @@ object AppSettings {
         prefs.edit().putString(KEY_SCRUBBER_STYLE, safe).apply()
     }
 
-    private val SCRUBBER_STYLES = setOf("THIN", "PILL", "CLASSIC", "THREAD", "BOLD", "INDICATOR", "WAVEFORM", "RIBBONS")
+    private val SCRUBBER_STYLES = setOf("THIN", "PILL", "CLASSIC", "THREAD", "BOLD", "INDICATOR", "WAVEFORM", "RIBBONS", "THEME")
 
     fun setScrubberColorMode(value: String) {
         val safe = value.uppercase().takeIf { it in setOf("DEFAULT", "RAINBOW", "CUSTOM") } ?: "DEFAULT"
@@ -2751,6 +2761,7 @@ object AppSettings {
     private const val KEY_SCRUBBER_STYLE = "scrubber_style"
     private const val KEY_SCRUBBER_COLOR_MODE = "scrubber_color_mode"
     private const val KEY_ARTWORK_SKIN = "artwork_skin"
+    private const val KEY_PLAYER_LAYOUT = "player_layout"
     private const val KEY_CUSTOM_BG_PATH = "custom_bg_path"
     private const val KEY_CUSTOM_BG_VIDEO = "custom_bg_video"
     private const val KEY_CUSTOM_BG_DIM = "custom_bg_dim"

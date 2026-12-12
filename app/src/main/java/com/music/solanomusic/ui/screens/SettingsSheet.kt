@@ -168,6 +168,8 @@ import com.music.solanomusic.playback.AudioOutputStatus
 import com.music.solanomusic.playback.audio.bitperfect.BitPerfectOutput
 import com.music.solanomusic.data.settings.AutomixPerformanceMode
 import com.music.solanomusic.playback.smart.AutomixModels
+import com.music.solanomusic.BuildConfig
+import com.music.solanomusic.data.AppUpdateChecker
 import com.music.solanomusic.R
 import com.music.solanomusic.data.sources.DeviceCodecs
 import com.music.solanomusic.data.settings.AudioQuality
@@ -233,8 +235,13 @@ fun SettingsScreen(
     /** Opens a choice with more options than its row can show, as a page. */
     onOpenChoice: (SettingsChoiceKind) -> Unit = {},
     onOpenRoute: (com.music.solanomusic.ui.navigation.AppRoute) -> Unit = {},
+    /** Opens the "update available" dialog, for the Check for updates row. */
+    onShowUpdate: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val updateScope = rememberCoroutineScope()
+    val updateInfo by AppUpdateChecker.available.collectAsStateWithLifecycle()
+    val updateCheck by AppUpdateChecker.checkState.collectAsStateWithLifecycle()
 
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
@@ -1130,11 +1137,11 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
-            row(stringResource(R.string.looks), "prism", "community", "code") {
-                SettingsRow(icon = Icons.Rounded.AutoAwesome, title = stringResource(R.string.looks), subtitle = stringResource(R.string.looks_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsLooks) })
-            }
             row(stringResource(R.string.theme_packs), "theme", "zip") {
                 SettingsRow(icon = Icons.Rounded.Palette, title = stringResource(R.string.theme_packs), subtitle = stringResource(R.string.theme_packs_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsThemePacks) })
+            }
+            row(stringResource(R.string.styles), "styles", "estilos", "carousel", "style") {
+                SettingsRow(icon = Icons.Rounded.Palette, title = stringResource(R.string.styles), subtitle = stringResource(R.string.styles_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsStyles) })
             }
             row(stringResource(R.string.theme_and_colors), "color", "accent", "black") {
                 SettingsRow(icon = Icons.Rounded.Palette, title = stringResource(R.string.theme_and_colors), subtitle = stringResource(R.string.theme_and_colors_subtitle), onClick = { onOpenRoute(com.music.solanomusic.ui.navigation.AppRoute.SettingsThemeColors) })
@@ -1721,6 +1728,30 @@ fun SettingsScreen(
         // No footer: it only restated the stop-on-close row's own subtitle,
         // which sits four rows above it and says the same thing in fewer words.
         if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+            val checkUpdatesTitle = stringResource(R.string.check_for_updates)
+            row(checkUpdatesTitle, "update", "version", "actualizar") {
+                val available = updateInfo
+                SettingsRow(
+                    icon = SfIcons.Download,
+                    title = checkUpdatesTitle,
+                    subtitle = when {
+                        available != null -> stringResource(R.string.update_available, available.version)
+                        updateCheck == AppUpdateChecker.CheckState.Checking -> stringResource(R.string.checking_for_updates)
+                        updateCheck == AppUpdateChecker.CheckState.UpToDate -> stringResource(R.string.up_to_date)
+                        updateCheck == AppUpdateChecker.CheckState.Failed -> stringResource(R.string.update_check_failed)
+                        else -> stringResource(R.string.current_version, BuildConfig.VERSION_NAME)
+                    },
+                    enabled = updateCheck != AppUpdateChecker.CheckState.Checking,
+                    onClick = {
+                        if (available != null) onShowUpdate()
+                        else updateScope.launch {
+                            AppUpdateChecker.checkNow()
+                            // A new release found by hand opens its dialog at once.
+                            if (AppUpdateChecker.available.value != null) onShowUpdate()
+                        }
+                    },
+                )
+            }
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(
@@ -2702,7 +2733,8 @@ internal fun SettingsGroup(
         Text(
             text = header.uppercase(Locale.ROOT),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = com.music.solanomusic.ui.theme.LocalSettingsSpec.current?.header
+                ?.let { com.music.solanomusic.ui.theme.themeColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
                 start = GROUP_INSET + 4.dp,
                 end = GROUP_INSET,
@@ -2717,7 +2749,10 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
+            .clip(
+                com.music.solanomusic.ui.theme.LocalSettingsSpec.current?.corners
+                    ?.let { RoundedCornerShape(it.coerceIn(0, 32).dp) } ?: GroupShape,
+            )
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         content()
@@ -2818,7 +2853,8 @@ internal fun SettingsRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = com.music.solanomusic.ui.theme.LocalSettingsSpec.current?.icon
+                    ?.let { com.music.solanomusic.ui.theme.themeColor(it) } ?: MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(ICON_SIZE),
             )
         }

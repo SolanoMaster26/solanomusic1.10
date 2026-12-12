@@ -110,6 +110,10 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.layout.layout
@@ -246,6 +250,11 @@ internal fun PlayerScrubber(
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     // One clock for the bar and the "Mixing" label, so they breathe on the same beat.
     val mixPulse = rememberMixPulse({ mixBlend.value }, enabled = !reduceAnimation)
+    val skin = LocalPlayerSkin.current
+    val skinActive = skin?.progressActive
+    // The style picked in Settings wins. "THEME" hands style, height and pictures to the theme.
+    val themeBar = scrubberStyle == "THEME"
+    val barStyle = if (themeBar) (skin?.progressStyle ?: "THIN") else scrubberStyle
     Column(Modifier.fillMaxWidth()) {
         val ink = sliderInk()
         ThinSlider(
@@ -256,25 +265,29 @@ internal fun PlayerScrubber(
             mixing = mixing,
             mixPulse = mixPulse,
             transitionWindow = transitionWindow,
-            idleHeight = when (scrubberStyle) {
+            idleHeight = (if (themeBar) skin?.progressHeight else null) ?: when (barStyle) {
                 "PILL" -> 8.dp; "CLASSIC" -> 4.dp; "BOLD" -> 8.dp; "WAVEFORM" -> 30.dp; "RIBBONS" -> 38.dp
                 else -> 3.dp
             },
-            activeHeight = when (scrubberStyle) {
+            activeHeight = (if (themeBar) skin?.progressHeight else null)?.let { it + 4.dp } ?: when (barStyle) {
                 "PILL" -> 14.dp; "CLASSIC" -> 4.dp; "BOLD" -> 12.dp; "WAVEFORM" -> 36.dp; "RIBBONS" -> 44.dp
                 else -> 8.dp
             },
+            activeImage = if (themeBar) skin?.progressActiveImage else null,
+            inactiveImage = if (themeBar) skin?.progressInactiveImage else null,
             // A rainbow or custom colour needs real colours, so it skips the colour-dodge.
-            vibrant = ink != null && scrubberColorMode == "DEFAULT",
-            style = scrubberStyle,
-            gradient = if (scrubberColorMode == "RAINBOW") RAINBOW_COLORS else null,
+            vibrant = ink != null && scrubberColorMode == "DEFAULT" && skinActive == null &&
+                skin?.progressActiveImage == null && skin?.progressInactiveImage == null,
+            style = barStyle,
+            gradient = if (scrubberColorMode == "RAINBOW" && skinActive == null) RAINBOW_COLORS else null,
             activeColor = when {
+                skinActive != null -> skinActive
                 scrubberColorMode == "CUSTOM" -> Color(scrubberColor)
                 scrubberColorMode == "RAINBOW" -> Color.White
                 else -> ink?.active ?: Color.White.copy(alpha = 0.92f)
             },
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
-            markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
+            inactiveColor = skin?.progressInactive ?: ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+            markerColor = skinActive?.copy(alpha = 0.6f) ?: ink?.marker ?: Color.White.copy(alpha = 0.5f),
         )
         Box(
             modifier = Modifier
@@ -684,7 +697,7 @@ internal fun TransportRow(
         reduceMotion = reduceAnimation,
     )
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (compact) Modifier else Modifier.skinControlsBar()),
         // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
         // the three buttons spread a little further apart from each other.
         horizontalArrangement = Arrangement.SpaceAround,
@@ -702,13 +715,14 @@ internal fun TransportRow(
             skipMotion = previousMotion,
             skipPrevious = true,
             style = transportStyle,
+            role = "previous",
         )
         if (isLoading) {
             // Same footprint as the play/pause target — a smaller box here
             // would shunt everything below it on every load.
             Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = LocalPlayerSkin.current?.let { it.accent ?: it.buttonColor } ?: Color.White,
                     strokeWidth = 3.dp,
                     modifier = Modifier.size(if (compact) 30.dp else 38.dp),
                 )
@@ -723,6 +737,7 @@ internal fun TransportRow(
                 haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
                 playPauseMotion = playPauseMotion,
                 style = transportStyle,
+                role = if (isPlaying) "pause" else "play",
             )
         }
         TransportGlyph(
@@ -736,6 +751,7 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
             style = transportStyle,
+            role = "next",
         )
     }
 }
@@ -759,6 +775,7 @@ internal fun VolumeRow(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
 ) {
+    val themeInk = themedButtonInk()
     val chrome = LocalPlayerChrome.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -767,8 +784,8 @@ internal fun VolumeRow(
         Icon(
             Icons.AutoMirrored.Rounded.VolumeDown,
             contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            tint = themeInk ?: if (chrome) brightRowInk() else chromeWhite(0.5f),
+            modifier = Modifier.size(20.dp).brightRowChrome(chrome && themeInk == null),
         )
         Spacer(Modifier.width(10.dp))
         val ink = sliderInk()
@@ -779,16 +796,16 @@ internal fun VolumeRow(
             idleHeight = 6.dp,
             activeHeight = 10.dp,
             modifier = Modifier.weight(1f),
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+            vibrant = themeInk == null && ink != null,
+            activeColor = themeInk ?: ink?.active ?: Color.White.copy(alpha = 0.92f),
+            inactiveColor = themeInk?.copy(alpha = 0.3f) ?: ink?.inactive ?: Color.White.copy(alpha = 0.26f),
         )
         Spacer(Modifier.width(10.dp))
         Icon(
             Icons.AutoMirrored.Rounded.VolumeUp,
             contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            tint = themeInk ?: if (chrome) brightRowInk() else chromeWhite(0.5f),
+            modifier = Modifier.size(20.dp).brightRowChrome(chrome && themeInk == null),
         )
     }
 }
@@ -805,6 +822,7 @@ internal fun AppVolumeRow() {
     val flow = host.appVolume
     if (!inParty || flow == null) return
     val level by flow.collectAsStateWithLifecycle()
+    val themeInk = themedButtonInk()
     val chrome = LocalPlayerChrome.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -813,8 +831,8 @@ internal fun AppVolumeRow() {
         Icon(
             Icons.Rounded.Headphones,
             contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            tint = themeInk ?: if (chrome) brightRowInk() else chromeWhite(0.5f),
+            modifier = Modifier.size(20.dp).brightRowChrome(chrome && themeInk == null),
         )
         Spacer(Modifier.width(10.dp))
         val ink = sliderInk()
@@ -825,16 +843,16 @@ internal fun AppVolumeRow() {
             idleHeight = 6.dp,
             activeHeight = 10.dp,
             modifier = Modifier.weight(1f),
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+            vibrant = themeInk == null && ink != null,
+            activeColor = themeInk ?: ink?.active ?: Color.White.copy(alpha = 0.92f),
+            inactiveColor = themeInk?.copy(alpha = 0.3f) ?: ink?.inactive ?: Color.White.copy(alpha = 0.26f),
         )
         Spacer(Modifier.width(10.dp))
         Icon(
             Icons.AutoMirrored.Rounded.VolumeUp,
             contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            tint = themeInk ?: if (chrome) brightRowInk() else chromeWhite(0.5f),
+            modifier = Modifier.size(20.dp).brightRowChrome(chrome && themeInk == null),
         )
     }
 }
@@ -925,6 +943,7 @@ internal fun PlayerActionRow(
                                 if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off,
                             ),
                             onClick = onToggleShuffle,
+                            skinRole = "shuffle",
                             highlighted = shuffleEnabled,
                             haptic = if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
                             tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
@@ -939,6 +958,7 @@ internal fun PlayerActionRow(
                                 else -> stringResource(Res.string.repeat_off)
                             },
                             onClick = onCycleRepeat,
+                            skinRole = if (repeatMode == RepeatModes.ONE) "repeatOne" else "repeat",
                             highlighted = repeatMode != RepeatModes.OFF,
                             // Three states, so the buzz tracks the edges of the
                             // cycle: leaving off rises, returning to off falls,
@@ -1086,17 +1106,22 @@ internal fun CircleGlyph(
     active: Boolean = false,
     haptic: Haptic = Haptic.Tap,
     modifier: Modifier = Modifier,
+    /** Which of an installed theme's button pictures this glyph takes, if it has one. */
+    skinRole: String? = null,
 ) {
+    val skin = LocalPlayerSkin.current
+    val skinImage = skinRole?.let { skin?.images?.get(it) }
     val haptics = rememberHaptics()
     val discAlpha by animateFloatAsState(
         targetValue = if (active) 0.34f else CIRCLE_DISC_ALPHA,
         label = "glyphDisc",
     )
     val chrome = LocalPlayerChrome.current
+    val glyphShape = skinButtonShape()
     Box(
         modifier = modifier
             .size(34.dp)
-            .clip(CircleShape)
+            .clip(glyphShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1116,18 +1141,29 @@ internal fun CircleGlyph(
                 .background(discFill(chrome, discAlpha)),
         )
         // Outside the blend: the rim is light catching the edge, not ink.
-        Box(Modifier.matchParentSize().glassRim(CircleShape))
+        Box(Modifier.matchParentSize().glassRim(glyphShape))
         Crossfade(
             targetState = icon,
             animationSpec = tween(durationMillis = 180),
             label = "playerMenuGlyph",
         ) { glyph ->
-            Icon(
-                imageVector = glyph,
-                contentDescription = contentDescription,
-                tint = Color.White,
-                modifier = Modifier.size(19.dp),
-            )
+            val glyphTint = skin?.let { if (active) it.accent ?: it.buttonColor else it.buttonColor } ?: Color.White
+            if (skinImage != null) {
+                Image(
+                    bitmap = skinImage,
+                    contentDescription = contentDescription,
+                    contentScale = ContentScale.Fit,
+                    colorFilter = if (skin?.tintImages == true) ColorFilter.tint(glyphTint) else null,
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                Icon(
+                    imageVector = glyph,
+                    contentDescription = contentDescription,
+                    tint = glyphTint,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
         }
     }
 }
@@ -1244,9 +1280,18 @@ private fun TransportGlyph(
     skipPrevious: Boolean = false,
     playPauseMotion: ExpandedPlayPauseMotion? = null,
     style: String = "PRISM",
+    /** Which of an installed theme's button pictures this glyph takes, if it has one. */
+    role: String? = null,
 ) {
+    val skin = LocalPlayerSkin.current
+    val skinImage = role?.let { skin?.images?.get(it) }
     val buttonArgb by PlayerSettings.playerButtonColor.collectAsStateWithLifecycle()
-    val base = if (buttonArgb != 0) Color(buttonArgb) else Color.White
+    val base = skin?.buttonColor ?: if (buttonArgb != 0) Color(buttonArgb) else Color.White
+    val shapeStyle = skin?.style ?: style
+    val discShape = skinButtonShape()
+    // A theme's own colour for the play button, and only for it.
+    val playColor = if (playPauseMotion != null) skin?.playColor else null
+    val classicDisc = playColor ?: skin?.accent ?: base
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     // Faded rather than hidden: the row keeps its shape at the ends of a queue.
@@ -1285,12 +1330,21 @@ private fun TransportGlyph(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (playPauseMotion != null && style == "RING") {
-            Box(Modifier.size(size + 12.dp).border(1.5.dp, base.copy(alpha = alpha), CircleShape))
-        } else if (playPauseMotion != null && style == "CLASSIC") {
-            Box(Modifier.size(size + 10.dp).background(base, CircleShape))
+        if (playPauseMotion != null && shapeStyle == "RING") {
+            Box(Modifier.size(size + 12.dp).border(1.5.dp, (playColor ?: skin?.accent ?: base).copy(alpha = alpha), discShape))
+        } else if (playPauseMotion != null && shapeStyle == "CLASSIC") {
+            Box(Modifier.size(size + 10.dp).background(classicDisc, discShape))
         }
-        if (skipMotion != null) {
+        if (skinImage != null) {
+            Image(
+                bitmap = skinImage,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                alpha = alpha,
+                colorFilter = if (skin?.tintImages == true) ColorFilter.tint(if (shapeStyle == "PRISM") playColor ?: base else base) else null,
+                modifier = Modifier.size(size),
+            )
+        } else if (skipMotion != null) {
             PlayerSkipGlyph(
                 motion = skipMotion,
                 contentDescription = contentDescription,
@@ -1307,7 +1361,8 @@ private fun TransportGlyph(
                 playPainter = painterResource(Res.drawable.ic_player_play),
                 pausePainter = painterResource(Res.drawable.ic_player_pause),
                 contentDescription = contentDescription,
-                tint = (if (style == "CLASSIC") Color.Black else base).copy(alpha = alpha),
+                // On a CLASSIC disc the glyph takes whichever of black and white reads on it.
+                tint = (if (shapeStyle == "CLASSIC") (if (classicDisc.luminance() > 0.5f) Color.Black else Color.White) else if (shapeStyle == "PRISM") playColor ?: base else base).copy(alpha = alpha),
                 modifier = Modifier.size(size),
             )
         } else {
@@ -1321,6 +1376,14 @@ private fun TransportGlyph(
             )
         }
     }
+}
+
+/** The shape an installed theme gives the play disc and the round glyph buttons: a circle without one. */
+@Composable
+private fun skinButtonShape(): Shape = when (LocalPlayerSkin.current?.buttonShape) {
+    "rounded" -> RoundedCornerShape(percent = 28)
+    "square" -> RoundedCornerShape(percent = 8)
+    else -> CircleShape
 }
 
 /** The skip glyphs' width, and their touch box, beside the larger play button. */
@@ -1407,6 +1470,15 @@ private fun pillWidth(segments: Int): Dp =
  * choices that all answer the same question. There are two: where the sound is
  * going, and how the queue is played.
  */
+
+/**
+ * User override for bottom-row controls. playerButtonColor when set paints on top of any theme.
+ */
+@Composable
+private fun themedButtonInk(): Color? {
+    val argb by PlayerSettings.playerButtonColor.collectAsStateWithLifecycle()
+    return if (argb != 0) Color(argb) else null
+}
 @Composable
 private fun Pill(
     modifier: Modifier = Modifier,
@@ -1416,7 +1488,7 @@ private fun Pill(
         modifier = modifier
             .height(BOTTOM_ACTION_SIZE)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.12f))
+            .background((themedButtonInk() ?: Color.White).copy(alpha = 0.12f))
             .animateContentSize(
                 animationSpec = spring(
                     dampingRatio = 0.82f,
@@ -1434,7 +1506,7 @@ private fun PillDivider() {
         Modifier
             .width(1.dp)
             .fillMaxHeight()
-            .background(Color.White.copy(alpha = 0.20f)),
+            .background((themedButtonInk() ?: Color.White).copy(alpha = 0.20f)),
     )
 }
 
@@ -1601,17 +1673,22 @@ private fun PillSegment(
     width: Dp = PILL_SEGMENT_WIDTH,
     /** See [BottomGlyph], where the same flag means the same thing. */
     vibrant: Boolean = false,
+    /** Which of an installed theme's button pictures this segment takes, if it has one. */
+    skinRole: String? = null,
 ) {
+    val skin = LocalPlayerSkin.current
+    val skinImage = skinRole?.let { skin?.images?.get(it) }
     val haptics = rememberHaptics()
     val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
-    val chrome = LocalPlayerChrome.current
+    val themeInk = themedButtonInk()
+    val chrome = LocalPlayerChrome.current && themeInk == null
     Box(
         modifier = Modifier
             .width(width)
             .height(BOTTOM_ACTION_SIZE)
             // Round the highlight and both fades, not inside them — see [CircleGlyph].
             .additiveChrome(chrome && !vibrant)
-            .background(if (highlighted) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+            .background(if (highlighted) (themeInk ?: Color.White).copy(alpha = 0.14f) else Color.Transparent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1627,7 +1704,8 @@ private fun PillSegment(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        val tint = when {
+        val skinTint = skin?.let { if (highlighted) it.accent ?: it.buttonColor else it.buttonColor?.copy(alpha = 0.75f) }
+        val tint = themeInk?.copy(alpha = if (highlighted) 1f else 0.85f) ?: skinTint ?: when {
             vibrant && chrome -> brightRowInk()
             !highlighted -> chromeWhite(0.75f)
             chrome -> Color.White.copy(alpha = CHROME_FULL_ALPHA)
@@ -1642,8 +1720,16 @@ private fun PillSegment(
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(17.dp),
-                    color = Color.White,
+                    color = themeInk ?: Color.White,
                     strokeWidth = 2.dp,
+                )
+            } else if (skinImage != null) {
+                Image(
+                    bitmap = skinImage,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    colorFilter = if (skin?.tintImages == true) ColorFilter.tint(tint) else null,
+                    modifier = Modifier.size(iconSize),
                 )
             } else if (icon != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1818,11 +1904,12 @@ private fun BottomGlyph(
     // costs no recomposition. Starts a full window in the past so the first tap
     // is never the one that gets swallowed.
     val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
-    val tileChrome = LocalPlayerChrome.current
+    val themeInk = themedButtonInk()
+    val tileChrome = LocalPlayerChrome.current && themeInk == null
     // The lit tile dodged like the glyphs around it, so lyrics or the queue
     // being up reads in the cover's colour rather than as a white patch.
     val tileDodged = tileChrome && vibrant && BOTTOM_ROW_BRIGHT
-    val tileColor = if (tileDodged) brightRowInk() else chromeWhite(BOTTOM_ACTIVE_TILE_ALPHA)
+    val tileColor = themeInk ?: if (tileDodged) brightRowInk() else chromeWhite(BOTTOM_ACTIVE_TILE_ALPHA)
     Box(
         modifier = Modifier
             .size(BOTTOM_ACTION_SIZE)
@@ -1874,8 +1961,9 @@ private fun BottomGlyph(
     ) {
         // Not while lit: the tile's cut-out needs the glyph drawn plainly in the
         // layer above, which is blended as a whole.
-        val chrome = LocalPlayerChrome.current && !highlighted
+        val chrome = LocalPlayerChrome.current && !highlighted && themeInk == null
         val tint = when {
+            themeInk != null -> themeInk.copy(alpha = if (highlighted) 1f else 0.85f)
             vibrant && chrome -> brightRowInk()
             highlighted -> Color.White
             else -> chromeWhite(0.75f)

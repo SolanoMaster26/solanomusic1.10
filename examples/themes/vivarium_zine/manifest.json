@@ -1,0 +1,206 @@
+{
+  "format": 1,
+  "id": "vivarium_zine",
+  "name": "Vivarium Zine",
+  "author": "mochymodule (adaptado a estructura RezChy)",
+  "dark": true,
+  "colors": {
+    "accent": "#3FB8C9",
+    "background": "#06091A",
+    "surface": "#0C1330",
+    "card": "#1B2A66",
+    "text": "#F1F3F8",
+    "textSecondary": "#8FA0C8",
+    "outline": "#2A3C80"
+  },
+  "corners": 14,
+  "font": {
+    "regular": "fonts/FiraSans-Regular.ttf",
+    "bold": "fonts/FiraSans-Bold.ttf"
+  },
+  "background": {
+    "image": "images/home-bg.jpg",
+    "dim": 0.15
+  },
+  "floating": [
+    {
+      "image": "images/char.png",
+      "x": 0.86,
+      "y": 0.82,
+      "width": 120,
+      "opacity": 0.6,
+      "animate": "float",
+      "amount": 5,
+      "duration": 3200,
+      "front": false
+    },
+    {
+      "image": "images/star-cyan.png",
+      "x": 0.1,
+      "y": 0.12,
+      "width": 30,
+      "opacity": 0.95,
+      "animate": "float",
+      "amount": 4,
+      "duration": 2600,
+      "front": false
+    },
+    {
+      "image": "images/burst-red.png",
+      "x": 0.9,
+      "y": 0.16,
+      "width": 34,
+      "opacity": 0.95,
+      "animate": "float",
+      "amount": 4,
+      "duration": 3000,
+      "front": false
+    }
+  ],
+  "mini": {
+    "color": "#06091A",
+    "border": "#F1F3F8",
+    "corners": 8,
+    "bounce": true
+  },
+  "bar": {
+    "color": "#06091A",
+    "active": "#FFFFFF",
+    "inactive": "#CDE4FF",
+    "border": "#C62236",
+    "corners": 14
+  },
+  "settings": {
+    "background": "#06091A",
+    "group": "#0C1330",
+    "title": "#F1F3F8",
+    "subtitle": "#8FA0C8",
+    "header": "#3FB8C9",
+    "icon": "#3FB8C9",
+    "divider": "#2A3C80",
+    "accent": "#3FB8C9",
+    "corners": 14
+  },
+  "player": {
+    "background": {
+      "color": "#06091A",
+      "image": "images/player-bg.jpg",
+      "dim": 0.0
+    },
+    "buttons": {
+      "color": "#F1F3F8",
+      "accent": "#C62236",
+      "style": "PRISM",
+      "tint": false,
+      "previous": "images/previous.png",
+      "play": "images/play.png",
+      "pause": "images/pause.png",
+      "next": "images/next.png",
+      "like": "images/like.png",
+      "liked": "images/liked.png"
+    },
+    "progress": {
+      "active": "#F1F3F8",
+      "inactive": "#2A3C80",
+      "style": "PILL",
+      "inactiveImage": "images/prog_stripes.png",
+      "height": 14
+    },
+    "cover": {
+      "corners": 4
+    },
+    "stickers": [
+      {
+        "image": "images/char.png",
+        "x": 0.86,
+        "y": 0.8,
+        "width": 120,
+        "opacity": 0.95,
+        "animate": "float",
+        "amount": 5,
+        "duration": 3400,
+        "front": false
+      },
+      {
+        "image": "images/moon.png",
+        "x": 0.12,
+        "y": 0.1,
+        "width": 80,
+        "opacity": 0.9,
+        "animate": "float",
+        "amount": 4,
+        "duration": 3600,
+        "front": false
+      },
+      {
+        "image": "images/star-cyan.png",
+        "x": 0.9,
+        "y": 0.1,
+        "width": 30,
+        "opacity": 1.0,
+        "animate": "float",
+        "amount": 4,
+        "duration": 2600,
+        "front": false
+      },
+      {
+        "image": "images/header_fr.png",
+        "anchor": "top-start",
+        "x": 6,
+        "y": 92,
+        "width": 150,
+        "opacity": 1.0,
+        "animate": "none",
+        "front": false
+      },
+      {
+        "image": "images/switch_zine.png",
+        "anchor": "top-end",
+        "x": 6,
+        "y": 92,
+        "width": 96,
+        "opacity": 1.0,
+        "animate": "none",
+        "front": false
+      }
+    ],
+    "lyrics": {
+      "color": "#06091A",
+      "opacity": 0.7,
+      "corners": 4,
+      "top": 0,
+      "bottom": 0,
+      "start": 0,
+      "end": 0,
+      "stripImage": "images/lyr_fr.png",
+      "stripHeight": 76,
+      "stripPadStart": 30,
+      "stripPadEnd": 24
+    },
+    "plates": {
+      "title": {
+        "image": "images/strip_title.png",
+        "textColor": "#0B1030",
+        "center": true,
+        "padStart": 4,
+        "padEnd": 4,
+        "padTop": 4,
+        "padBottom": 4
+      },
+      "artist": {
+        "image": "images/strip_artist.png",
+        "textColor": "#06091A",
+        "center": true,
+        "padStart": 4,
+        "padEnd": 4,
+        "padTop": 0,
+        "padBottom": 2
+      }
+    },
+    "controls": {
+      "image": "images/dock_zine.png",
+      "height": 70,
+      "inset": 0
+    }
+  }
+}

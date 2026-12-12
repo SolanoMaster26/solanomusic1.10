@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_extra_01">Extra icon 1</string>
+    <string name="app_icon_extra_02">Extra icon 2</string>
+    <string name="app_icon_extra_03">Extra icon 3</string>
+    <string name="app_icon_extra_04">Extra icon 4</string>
+    <string name="app_icon_extra_05">Extra icon 5</string>
+    <string name="app_icon_extra_06">Extra icon 6</string>
+    <string name="app_icon_extra_07">Extra icon 7</string>
+    <string name="app_icon_extra_08">Extra icon 8</string>
+    <string name="app_icon_extra_09">Extra icon 9</string>
+</resources>

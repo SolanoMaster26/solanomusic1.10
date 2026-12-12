@@ -186,7 +186,7 @@ import com.music.solanomusic.ui.screens.EqualizerPresetPage
 import com.music.solanomusic.ui.screens.SettingsChoicePage
 import com.music.solanomusic.ui.screens.settings.LooksPage
 import com.music.solanomusic.ui.screens.settings.ThemeColorsPage
-import com.music.solanomusic.ui.screens.settings.ThemePacksPage
+import com.music.solanomusic.ui.screens.settings.ThemeHubPage
 import com.music.solanomusic.data.themes.ThemePacks
 import com.music.solanomusic.ui.screens.settings.IconsPage
 import com.music.solanomusic.ui.screens.settings.PlayerLooksPage
@@ -525,6 +525,10 @@ class MainActivity : AppCompatActivity() {
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
                     LocalThemePack provides themePack,
+                    com.music.solanomusic.ui.player.LocalPlayerSkin provides com.music.solanomusic.ui.theme.rememberLayoutPlayerSkin(
+                        themePack,
+                        com.music.solanomusic.data.settings.AppSettings.playerLayout.collectAsStateWithLifecycle().value != "DEFAULT",
+                    ),
                 ) {
                 // The window's width, measured rather than asked for.
                 //
@@ -991,6 +995,9 @@ private fun SolanoMusicApp(
             showUpdateDialog = true
         }
     }
+    // The cover-shape choice is gone from Settings: keep the plain cover, so a skin chosen
+    // earlier can't stay on with no way to change it.
+    LaunchedEffect(Unit) { AppSettings.setArtworkSkin("NONE") }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val exploreState by viewModel.explore.collectAsStateWithLifecycle()
@@ -3427,7 +3434,12 @@ private fun SolanoMusicApp(
                         } else if (pageRoute == AppRoute.SettingsLooks) {
                             LooksPage(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.SettingsThemePacks) {
-                            ThemePacksPage(contentPadding = listPadding)
+                            ThemeHubPage(contentPadding = listPadding)
+                        } else if (pageRoute == AppRoute.SettingsStyles) {
+                            com.music.solanomusic.ui.screens.settings.StylesPage(
+                                contentPadding = listPadding,
+                                onEdit = { navigator.push(AppRoute.SettingsThemePacks) },
+                            )
                         } else if (pageRoute == AppRoute.SettingsThemeColors) {
                             ThemeColorsPage(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.SettingsIcons) {
@@ -3449,6 +3461,7 @@ private fun SolanoMusicApp(
                                 onOpenSection = { navigator.push(AppRoute.SettingsSection(it)) },
                                 onOpenChoice = { navigator.push(AppRoute.SettingsChoice(it)) },
                                 onOpenRoute = { navigator.push(it) },
+                                onShowUpdate = { showUpdateDialog = true },
                                 windowWidth = windowWidth,
                                 signedIn = signedIn,
                                 account = account,
@@ -4066,12 +4079,22 @@ private fun SolanoMusicApp(
                     // the background, or this page on its way out: each frame of
                     // them redraws the page under the glass, for nobody.
                     val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
+                    // A theme can recolour the settings pages on their own, so they are drawn inside its scope.
+                    val isSettingsRoute = pageRoute == AppRoute.Settings || pageRoute is AppRoute.SettingsSection ||
+                        pageRoute is AppRoute.SettingsChoice || pageRoute == AppRoute.SettingsLooks ||
+                        pageRoute == AppRoute.SettingsThemePacks || pageRoute == AppRoute.SettingsStyles || pageRoute == AppRoute.SettingsThemeColors ||
+                        pageRoute == AppRoute.SettingsIcons || pageRoute == AppRoute.SettingsPlayerLooks
+                    val shownPageContent: @Composable () -> Unit = if (isSettingsRoute) {
+                        { com.music.solanomusic.ui.theme.SettingsSkin(pageContent) }
+                    } else {
+                        pageContent
+                    }
                     CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
                         if (destination is AppDestination.Tab) {
-                            pageContent()
+                            shownPageContent()
                         } else {
                             pageKeysSeen += key
-                            pageStates.SaveableStateProvider(key, pageContent)
+                            pageStates.SaveableStateProvider(key, shownPageContent)
                         }
                     }
                 }
@@ -4165,6 +4188,7 @@ private fun SolanoMusicApp(
                         AppRoute.SettingsLooks -> stringResource(R.string.looks)
                         AppRoute.SettingsThemeColors -> stringResource(R.string.theme_and_colors)
                         AppRoute.SettingsThemePacks -> stringResource(R.string.theme_packs)
+                        AppRoute.SettingsStyles -> stringResource(R.string.styles)
                         AppRoute.SettingsIcons -> stringResource(R.string.icons_and_shapes)
                         AppRoute.SettingsPlayerLooks -> stringResource(R.string.player_appearance)
                         AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)

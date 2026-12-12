@@ -63,6 +63,8 @@ sealed interface AppRoute {
     data object SettingsLooks : AppRoute
     data object SettingsThemeColors : AppRoute
     data object SettingsThemePacks : AppRoute
+    /** The swipeable gallery of installed styles, with Edit and Set. */
+    data object SettingsStyles : AppRoute
     data object SettingsIcons : AppRoute
     data object SettingsPlayerLooks : AppRoute
 

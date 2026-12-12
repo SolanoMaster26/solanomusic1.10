@@ -86,5 +86,62 @@
     "inactive": "#9AA8B5",
     "border": "#1F3A33",
     "corners": 22
+  },
+  "settings": {
+    "background": "#0A100E",
+    "group": "#15221D",
+    "title": "#F2FFF7",
+    "subtitle": "#8FB3A3",
+    "header": "#1ED760",
+    "icon": "#1ED760",
+    "divider": "#24392F",
+    "accent": "#1ED760",
+    "corners": 22
+  },
+  "player": {
+    "background": {
+      "color": "#08110D",
+      "image": "images/background.jpg",
+      "dim": 0.45
+    },
+    "buttons": {
+      "color": "#FFFFFF",
+      "accent": "#1ED760",
+      "style": "RING",
+      "tint": true,
+      "previous": "images/previous.png",
+      "play": "images/play.png",
+      "pause": "images/pause.png",
+      "next": "images/next.png",
+      "like": "images/like.png",
+      "liked": "images/liked.png"
+    },
+    "progress": {
+      "active": "#1ED760",
+      "inactive": "#2A3B33",
+      "style": "PILL"
+    },
+    "cover": {
+      "corners": 28
+    },
+    "stickers": [
+      {
+        "image": "images/sparkle.gif",
+        "x": 0.86,
+        "y": 0.2,
+        "width": 90,
+        "animate": "none",
+        "opacity": 0.95
+      }
+    ],
+    "lyrics": {
+      "color": "#06130C",
+      "opacity": 0.55,
+      "corners": 24,
+      "top": 8,
+      "bottom": 8,
+      "start": 10,
+      "end": 10
+    }
   }
 }

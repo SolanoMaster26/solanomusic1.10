@@ -44,7 +44,6 @@ fun PlayerLooksPage(contentPadding: PaddingValues = PaddingValues(0.dp)) {
     val colorMode by AppSettings.scrubberColorMode.collectAsStateWithLifecycle()
     val barColor by AppSettings.scrubberColor.collectAsStateWithLifecycle()
     val buttonColor by AppSettings.playerButtonColor.collectAsStateWithLifecycle()
-    val skin by AppSettings.artworkSkin.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
             start = 16.dp, end = 16.dp,
@@ -53,13 +52,7 @@ fun PlayerLooksPage(contentPadding: PaddingValues = PaddingValues(0.dp)) {
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Text(stringResource(R.string.artwork_skin), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        ChoiceCard(
-            options = listOf("NONE", "VINYL", "CASSETTE", "TV"),
-            labels = listOf(R.string.artwork_skin_none, R.string.artwork_skin_vinyl, R.string.artwork_skin_cassette, R.string.artwork_skin_tv),
-            selected = skin,
-            onSelect = { AppSettings.setArtworkSkin(it); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
-        )
+        PlayerLayoutPicker()
         Text(stringResource(R.string.transport_style), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ChoiceCard(
             options = listOf("PRISM", "CLASSIC", "RING"),
@@ -76,6 +69,7 @@ fun PlayerLooksPage(contentPadding: PaddingValues = PaddingValues(0.dp)) {
             "INDICATOR" to R.string.scrubber_indicator, "WAVEFORM" to R.string.scrubber_waveform,
             "RIBBONS" to R.string.scrubber_ribbons, "THIN" to R.string.scrubber_thin,
             "PILL" to R.string.scrubber_pill, "CLASSIC" to R.string.scrubber_classic,
+            "THEME" to R.string.scrubber_theme,
         )
         styles.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import org.jetbrains.compose.resources.painterResource
@@ -86,6 +87,9 @@ fun SpotifyLibraryScreen(
         // playlists, and a failure here only leaves its rows out.
         runCatching { SpotifyLibrary.home() }.onSuccess { sections = it }
     }
+
+    // The library's pages can repeat a playlist; see the note on the home rows below.
+    val uniquePlaylists = remember(playlists) { playlists.distinctBy { it.id } }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -159,7 +163,9 @@ fun SpotifyLibraryScreen(
                     )
                 }
             }
-            items(sections, key = { "section:" + it.title }) { section ->
+            // Spotify can send two home rows with the same title, and a lazy list with a repeated
+            // key crashes as soon as the second one scrolls into view: the position keeps it unique.
+            itemsIndexed(sections, key = { index, section -> "section:$index:${section.title}" }) { _, section ->
                 SpotifySectionRow(section = section, onOpenPlaylist = onOpenPlaylist)
             }
             if (playlists.isNotEmpty()) {
@@ -172,7 +178,7 @@ fun SpotifyLibraryScreen(
                     )
                 }
             }
-            items(playlists, key = { it.id }) { item ->
+            items(uniquePlaylists, key = { it.id }) { item ->
                 LibraryRow(
                     title = item.name,
                     subtitle = item.owner.orEmpty(),
@@ -190,6 +196,8 @@ private fun SpotifySectionRow(
     section: SpotifyHomeSection,
     onOpenPlaylist: (SpotifyPlaylist) -> Unit,
 ) {
+    // A row can hold the same playlist twice, which would repeat a key here too.
+    val cards = remember(section.playlists) { section.playlists.distinctBy { it.id } }
     Column(Modifier.padding(top = 12.dp)) {
         Text(
             text = section.title,
@@ -201,7 +209,7 @@ private fun SpotifySectionRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(section.playlists, key = { it.id }) { playlist ->
+            items(cards, key = { it.id }) { playlist ->
                 Column(
                     modifier = Modifier
                         .width(140.dp)

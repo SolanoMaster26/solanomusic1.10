@@ -7,4 +7,6 @@
     <string name="theme_pack_install">Install theme (.zip)</string>
     <string name="theme_pack_remove">Back to the normal look</string>
     <string name="theme_pack_failed">Could not install the theme: %1$s</string>
+    <string name="theme_pack_empty">No themes yet. Install a zip to get started.</string>
+    <string name="theme_pack_delete">Delete theme</string>
 </resources>

@@ -394,6 +394,13 @@ fun MiniPlayer(
     // directly below it, so the two shapes are the same family.
     val themePack = LocalThemePack.current
     val miniTheme = themePack?.manifest?.mini
+    // The cover follows the shape picked for the player: a theme's, or else the setting's. A
+    // vinyl is a disc; the other shapes keep the cover's usual small corner.
+    val artSkinSetting by AppSettings.artworkSkin.collectAsStateWithLifecycle()
+    val themeCoverShape = com.music.solanomusic.ui.player.LocalPlayerSkin.current?.coverShape
+    val artIsDisc = themeCoverShape == "circle" || themeCoverShape == "vinyl" ||
+        (themeCoverShape == null && artSkinSetting == "VINYL")
+    val artCorner = if (artIsDisc) 20.dp else ART_CORNER
     val shape = miniTheme?.let { RoundedCornerShape(it.corners.coerceIn(0, 32).dp) }
         ?: RoundedCornerShape(percent = 50)
     val themeImage = rememberThemeImage(miniTheme?.image?.let { themePack?.file(it) }, 512)
@@ -480,9 +487,9 @@ fun MiniPlayer(
             Box(
                 modifier = Modifier
                     .size(width = artWidth, height = 40.dp)
-                    .playerDockArt(dock, ART_CORNER)
-                    .clip(RoundedCornerShape(ART_CORNER))
-                    .thumbnailBorder(RoundedCornerShape(ART_CORNER))
+                    .playerDockArt(dock, artCorner)
+                    .clip(RoundedCornerShape(artCorner))
+                    .thumbnailBorder(RoundedCornerShape(artCorner))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 MiniPlayerArtwork(song, autoMixArtwork)
@@ -540,7 +547,8 @@ fun MiniPlayer(
                         playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
                         pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        tint = com.music.solanomusic.ui.player.LocalPlayerSkin.current?.buttonColor
+                            ?: MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(GLYPH_SIZE),
                     )
                 }
@@ -559,7 +567,8 @@ fun MiniPlayer(
             ) {
                 MiniPlayerNextGlyph(
                     motion = nextMotion,
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = (com.music.solanomusic.ui.player.LocalPlayerSkin.current?.buttonColor
+                        ?: MaterialTheme.colorScheme.onBackground)
                         .copy(alpha = if (controlsLocked) 0.3f else 1f),
                 )
             }

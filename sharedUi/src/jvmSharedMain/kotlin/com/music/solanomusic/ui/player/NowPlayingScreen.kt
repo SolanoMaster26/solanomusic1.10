@@ -1036,9 +1036,11 @@ fun NowPlayingScreen(
     val disableBlendEffects by PlayerSettings.disableBlendEffects.collectAsStateWithLifecycle()
     // The lyric slot above the scrubber: the tallest line it holds — titleMedium's
     // own line box — and the 4dp each of them is padded by above and below.
-    val lyricSlotHeight = with(density) {
-        MaterialTheme.typography.titleMedium.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 24.dp
-    } + 8.dp
+    val lyricSlotHeight = skinLyricsStripHeight(
+        with(density) {
+            MaterialTheme.typography.titleMedium.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 24.dp
+        } + 8.dp,
+    )
     val hideSongStatus by PlayerSettings.hideSongStatus.collectAsStateWithLifecycle()
 
     // Animated cover art: the looping video some labels publish alongside a
@@ -1192,8 +1194,33 @@ fun NowPlayingScreen(
     }
     // Cover dressing (vinyl, cassette, TV). Livelier while the lyrics are open, because the
     // cover is a small thumbnail then and has little else to do.
-    val skinName by PlayerSettings.artworkSkin.collectAsStateWithLifecycle()
-    val skinActive = ArtworkSkin.active(skinName)
+    val skinSetting by PlayerSettings.artworkSkin.collectAsStateWithLifecycle()
+    // Full-player layout. A theme that frames the cover (the polaroid) always keeps the default
+    // layout: Flow / Poster / Wheel ... would fight the small framed card. The stored choice is
+    // kept, so it comes back when a theme without a frame is applied.
+    val layoutSetting by PlayerSettings.playerLayout.collectAsStateWithLifecycle()
+    val layoutThemeFramesCover = LocalPlayerSkin.current?.coverFrame != null
+    val effectiveLayout = PlayerLayoutPolicy.effective(PlayerLayout.from(layoutSetting), layoutThemeFramesCover)
+    // Long press on an empty spot opens the quick style picker.
+    var layoutPickerOpen by remember { mutableStateOf(false) }
+    // An installed theme can choose the cover's shape; without one the setting decides.
+    val themeCoverShape = LocalPlayerSkin.current?.coverShape
+    val themeCoverCorner = LocalPlayerSkin.current?.coverCorner
+    // A theme can also spin the cover, light it with a glow and make it bigger or smaller.
+    val themeCoverSpin = LocalPlayerSkin.current?.coverRotate == true
+    val themeCoverScale = LocalPlayerSkin.current?.coverScale ?: 1f
+    val themeCoverGlow = LocalPlayerSkin.current?.coverGlow
+    val themeCoverGlowRadius = LocalPlayerSkin.current?.coverGlowRadius ?: 16.dp
+    val themeCoverOffsetX = LocalPlayerSkin.current?.coverOffsetX ?: 0.dp
+    val themeCoverOffsetY = LocalPlayerSkin.current?.coverOffsetY ?: 0.dp
+    val skinName = when (themeCoverShape) {
+        "vinyl" -> ArtworkSkin.VINYL
+        "cassette" -> ArtworkSkin.CASSETTE
+        "tv" -> ArtworkSkin.TV
+        "rounded", "circle" -> ArtworkSkin.NONE
+        else -> PlayerLayoutPolicy.artworkSkinFor(effectiveLayout, skinSetting)
+    }
+    val skinActive = !layoutThemeFramesCover && ArtworkSkin.active(skinName)
     val skinReduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val skinMotion = rememberSkinMotion(isPlaying = isPlaying, lively = lyricsOpen, reduceMotion = skinReduceMotion)
     val queueSlide = remember { mutableFloatStateOf(0f) }
@@ -1594,10 +1621,17 @@ fun NowPlayingScreen(
     // A music video sits in the card's place at its own 16:9, never full bleed.
     // A cover skin (vinyl, cassette, TV) dresses the card, so it takes the place of the
     // full-bleed hero: with the hero on, the skin would never be drawn.
-    val heroMode = !videoMode && !skinActive && (
+    // A theme with a cover frame (the polaroid) dresses the card like a skin does, so it also
+    // takes the place of the full-bleed hero: with the hero on, the frame, the stickers and the
+    // card would all sit hidden behind the banner.
+    val themeFramesCover = LocalPlayerSkin.current?.coverFrame != null
+    val heroMode = !videoMode && !themeFramesCover && (
         spotifyCanvasOnPhone ||
-            (fullBleedArt && playerFillsWindow(windowWidth))
+            (!skinActive && fullBleedArt && playerFillsWindow(windowWidth))
         )
+    // A cover skin (vinyl, cassette, TV) scales and clips the cover. A live video or canvas does not
+    // survive that (it leaves a black centre), so the skin steps aside whenever video is the cover.
+    val skinDrawn = skinActive && !heroMode && !videoMode
 
     // Whether there's a still image to blow out — a placeholder tile is a card
     // or it is nothing, and going full-bleed with one would just tint the top
@@ -2375,13 +2409,19 @@ fun NowPlayingScreen(
             // The sleeve's corner as laid out, rounding off into the cover's as it
             // lands. Laid out at full size and drawn scaled, so asked for as the
             // radius that comes out right once it has been scaled.
+            // A circle for the vinyl and the circle shape, the theme's own corner when it has one.
+            val landscapeCorner: Dp = when {
+                themeCoverShape == "circle" || skinName == ArtworkSkin.VINYL -> 400.dp
+                themeCoverCorner != null -> themeCoverCorner
+                else -> LANDSCAPE_ART_CORNER
+            }
             val landscapeArtShape: () -> Shape = {
                 val t = dockT()
                 if (dock == null || t >= 1f) {
-                    dockFrame.cornerShape(LANDSCAPE_ART_CORNER)
+                    dockFrame.cornerShape(landscapeCorner)
                 } else {
                     val scale = landscapeDockPose()?.scale?.takeIf { it > 0f } ?: 1f
-                    dockFrame.cornerShape(lerp(dock.miniArtCorner(), LANDSCAPE_ART_CORNER, t) / scale)
+                    dockFrame.cornerShape(lerp(dock.miniArtCorner(), landscapeCorner, t) / scale)
                 }
             }
 
@@ -2685,7 +2725,7 @@ fun NowPlayingScreen(
                                     onPickLine = lyricPicker.pick,
                                     onTogglePick = lyricPicker.toggle,
                                     centerFocus = true,
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxSize().skinLyricsBox(),
                                 )
                             }
                         }
@@ -2739,11 +2779,14 @@ fun NowPlayingScreen(
                 // Default: the artwork's own mesh under the main player, with the
                 // blurred cover fading in over it for the lyrics and queue, which
                 // have no sleeve for a mesh to carry on from.
+                // An installed theme's own backdrop replaces the artwork's, like the black theme does.
+                val skinBackground = LocalPlayerSkin.current?.background
                 val legacyMeshBackdrop = !tabletArtworkBackdrop && !spotifyCanvasPresentation &&
-                    playerTheme == PlayerTheme.LEGACY
-                val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT
+                    playerTheme == PlayerTheme.LEGACY && skinBackground == null
+                val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT &&
+                    skinBackground == null
                 val fullArtworkBackdropAlpha by animateFloatAsState(
-                    targetValue = if (playerTheme == PlayerTheme.BLACK) 0f else if (
+                    targetValue = if (playerTheme == PlayerTheme.BLACK || skinBackground != null) 0f else if (
                         !legacyMeshBackdrop &&
                         (tabletArtworkBackdrop || blurAvailable) &&
                         (!spotifyCanvasPresentation || lyricsOpen || queueOpen) &&
@@ -2765,6 +2808,8 @@ fun NowPlayingScreen(
                         .recordBackdrop(backdropLayer)
                         .hazeSource(playerHaze, zIndex = -1f),
                 ) {
+                    if (skinBackground != null) PlayerSkinBackdrop(skinBackground)
+                    LocalPlayerSkin.current?.stickers?.let { stickers -> stickers() }
                     if (legacyMeshBackdrop) {
                         // v1.5's backdrop, restored verbatim: no seam, because the blobs
                         // are not anchored to anything on screen — they fill the player and
@@ -3133,9 +3178,85 @@ fun NowPlayingScreen(
                     )
                 }
 
+                // Theme stickers marked "front" (the character over the polaroid): above the
+                // column that holds the cover and its frame. They take no touches.
+                LocalPlayerSkin.current?.stickersFront?.let { front ->
+                    Box(Modifier.fillMaxSize().zIndex(1f)) { front() }
+                }
+
+                // A full-player layout (big clock, timeline) is drawn over the usual player. That one
+                // keeps composing underneath, so lyrics, the queue and every drawer still work: this
+                // layer steps aside while lyrics or the queue are open. [effectiveLayout] is already
+                // DEFAULT for a theme that frames the cover, so the polaroid never meets it.
+                if (layoutPickerOpen) {
+                    PlayerLayoutQuickPicker(
+                        current = effectiveLayout,
+                        onPick = { PlayerSettings.setPlayerLayout(it.id); layoutPickerOpen = false },
+                        onDismiss = { layoutPickerOpen = false },
+                        modifier = Modifier.fillMaxSize().zIndex(10f),
+                    )
+                }
+
+                if (PlayerLayoutPolicy.drawsOverlay(effectiveLayout) && !lyricsOpen && !queueOpen && !videoMode) {
+                    PlayerLayoutOverlay(
+                        layout = effectiveLayout,
+                        title = song.title,
+                        artist = song.artist,
+                        position = position,
+                        durationMs = durationMs,
+                        onSeekFraction = onSeekFraction,
+                        onToggleLyrics = toggleLyrics,
+                        onToggleQueue = toggleQueue,
+                        onOpenMenu = onOpenMenu,
+                        lyrics = LayoutLyrics(
+                            // The same lines the usual strip shows, and none while lyrics are off.
+                            lines = if (syncedLyricsEnabled && !hideLyricsPreview) {
+                                lyricsTranslation.displayedLyrics
+                            } else {
+                                emptyList()
+                            },
+                            trackKey = song.videoId,
+                            playhead = lyricsPlayhead,
+                            isPlaying = isPlaying && position.advancing,
+                            unavailable = lyricsUnavailable,
+                            loadingText = lyricsLoadingText,
+                        ),
+                        controls = LayoutControls(
+                            isPlaying = isPlaying,
+                            isLoading = isLoading || audioVersionSwitching,
+                            previousEnabled = !controlsLocked && (hasPrevious || pastRestartPoint),
+                            nextEnabled = !controlsLocked && hasNext,
+                            onPrevious = onPrevious,
+                            onPlayPause = onPlayPause,
+                            onNext = onNext,
+                        ),
+                        cover = { coverModifier ->
+                            AutoMixPlayerCover(
+                                art = art,
+                                frames = autoMixFrames.baseUnderCanvas(pair),
+                                modifier = coverModifier,
+                            )
+                        },
+                        transport = {
+                            TransportRow(
+                                isPlaying = isPlaying,
+                                isLoading = isLoading || audioVersionSwitching,
+                                previousEnabled = !controlsLocked && (hasPrevious || pastRestartPoint),
+                                nextEnabled = !controlsLocked && hasNext,
+                                onPrevious = onPrevious,
+                                onPlayPause = onPlayPause,
+                                onNext = onNext,
+                                animationsActive = true,
+                            )
+                        },
+                        modifier = Modifier.fillMaxSize().zIndex(2f).layoutPickerLongPress { layoutPickerOpen = true },
+                    )
+                }
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .layoutPickerLongPress { layoutPickerOpen = true }
                         .windowInsetsPadding(stableStatusBarInsets())
                         .navigationBarsPadding()
                         // Observe unclaimed taps across the whole Canvas. Buttons and
@@ -3454,11 +3575,11 @@ fun NowPlayingScreen(
                         // Functions of the collapse, called at placement and measure
                         // — see [p]. Composition never reads them.
                         fun artSize(): Dp = lerp(fullArt, THUMB_SIZE, p())
-                        fun artTop(): Dp = lerp(groupTop, 0.dp, p())
+                        fun artTop(): Dp = lerp(groupTop, 0.dp, p()) + themeCoverOffsetY * (1f - p())
                         // Expanded and height-bound, the sleeve is narrower than the
                         // player and has to be centred in it; collapsed, it belongs
                         // hard against the left edge with the credits beside it.
-                        fun artStart(): Dp = lerp((maxWidth - fullArt) / 2, 0.dp, p())
+                        fun artStart(): Dp = lerp((maxWidth - fullArt) / 2, 0.dp, p()) + themeCoverOffsetX * (1f - p())
                         fun regularTitleTop(): Dp = lerp(groupTop + fullArt + ART_TITLE_GAP, 0.dp, p())
                         // Once Spotify's control deck has left, keep the only remaining
                         // player chrome against the bottom edge instead of stranding it
@@ -3656,8 +3777,10 @@ fun NowPlayingScreen(
                         // The banner's dissolve, firmed up into the cover's hard edge as
                         // it docks.
                         fun sleeveShown(): Float = bannerShown() * dockT()
+                        val skinCoverCorner = themeCoverCorner
                         fun sleeveCorner(): Dp {
-                            val corner = 8.dp * (1f - sleeveShown())
+                            // A radius past half the sleeve rounds it to a circle.
+                            val corner = (if (themeCoverShape == "circle") 400.dp else (skinCoverCorner ?: 8.dp)) * (1f - sleeveShown())
                             val t = dockT()
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
@@ -3762,10 +3885,23 @@ fun NowPlayingScreen(
                                     // collapse, once the dissolve has all but gone. Let
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
+                                    // A theme's glow is this same shadow, in its colour and reach.
+                                    val lift = if (themeCoverGlow != null) maxOf(10.dp, themeCoverGlowRadius) else 10.dp
                                     shadowElevation = if (coverLoaded()) {
-                                        10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
+                                        lift.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
                                     } else {
                                         0f
+                                    }
+                                    if (themeCoverGlow != null) {
+                                        ambientShadowColor = themeCoverGlow
+                                        spotShadowColor = themeCoverGlow
+                                    }
+                                    // The theme's cover size, eased away on the way to the
+                                    // banner and the mini player so neither has to know.
+                                    if (themeCoverScale != 1f) {
+                                        val grow = 1f + (themeCoverScale - 1f) * dockT() * (1f - shown)
+                                        scaleX = grow
+                                        scaleY = grow
                                     }
                                     shape = dockFrame.cornerShape(sleeveCorner())
                                     // What `.shadow` did: it clips only when it casts.
@@ -3842,7 +3978,7 @@ fun NowPlayingScreen(
                                         // sleeve visible again for the incoming still, not its
                                         // square empty-state tile over the outgoing video.
                                         if (!heroMode || pair?.liveOutgoing != true || stillTakesOver() || gesturePair != null) {
-                                            if (skinActive && !heroMode) drawSkinBack(skinName, skinMotion) else drawRect(Color.Black.copy(alpha = 0.18f))
+                                            if (skinDrawn) drawSkinBack(skinName, skinMotion) else drawRect(Color.Black.copy(alpha = 0.18f))
                                             drawContent()
                                         }
                                     },
@@ -3904,7 +4040,15 @@ fun NowPlayingScreen(
                                 // [PlayerArtwork.loaded] still flips the moment it does.
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .then(if (skinActive && !heroMode) Modifier.skinCover(skinName, skinMotion) else Modifier)
+                                    .then(if (skinDrawn) Modifier.skinCover(skinName, skinMotion) else Modifier)
+                                    // A theme's spin: the vinyl skin's own clock, so it eases to a stop
+                                    // on pause and keeps still with reduced motion. Unwound towards
+                                    // the banner and the mini player.
+                                    .then(
+                                        if (themeCoverSpin && !skinActive && !heroMode) Modifier.graphicsLayer {
+                                            rotationZ = skinMotion.spin.value * (1f - sleeveShown()) * dockT()
+                                        } else Modifier,
+                                    )
                                     .drawWithContent {
                                         if (heroMode && pair?.liveOutgoing == true && !stillTakesOver()) return@drawWithContent
                                         if (staticCanvasMix) {
@@ -3994,7 +4138,7 @@ fun NowPlayingScreen(
                                 }
                             }
                             // The skin's front: tonearm, reels, glass and knobs, over the cover.
-                            if (skinActive && !heroMode && gesturePair == null) {
+                            if (skinDrawn && gesturePair == null) {
                                 Box(Modifier.fillMaxSize().drawBehind { drawSkinFront(skinName, skinMotion) })
                             }
                         }
@@ -4050,6 +4194,37 @@ fun NowPlayingScreen(
                                 ),
                             contentAlignment = Alignment.Center,
                         ) {
+                            // A theme's cover frame (a polaroid, say): drawn over the cover, scaled so
+                            // its window lands on the card. It lives in the slot, so it takes the paused
+                            // shrink and the swipe nudge with the card, and it goes as the card collapses.
+                            val themeFrame = LocalPlayerSkin.current?.coverFrame
+                            val themeFrameWindow = LocalPlayerSkin.current?.coverFrameWindow
+                            if (themeFrame != null && themeFrameWindow != null && !videoMode) {
+                                Box(
+                                    Modifier.fillMaxSize().drawBehind {
+                                        val fade = (1f - p() * 2f).coerceIn(0f, 1f) * dockT() * (1f - sleeveShown())
+                                        if (fade <= 0f) return@drawBehind
+                                        val windowWidth = (themeFrameWindow.right - themeFrameWindow.left).coerceAtLeast(0.05f)
+                                        val imageWidth = size.width / windowWidth
+                                        val imageHeight = imageWidth * themeFrame.height / themeFrame.width
+                                        // The theme's cover size, so the frame shrinks and grows with it.
+                                        val grow = 1f + (themeCoverScale - 1f) * dockT() * (1f - sleeveShown())
+                                        scale(grow, pivot = center) {
+                                            drawImage(
+                                                image = themeFrame,
+                                                srcOffset = IntOffset.Zero,
+                                                srcSize = IntSize(themeFrame.width, themeFrame.height),
+                                                dstOffset = IntOffset(
+                                                    (-themeFrameWindow.left * imageWidth).roundToInt(),
+                                                    (-themeFrameWindow.top * imageHeight).roundToInt(),
+                                                ),
+                                                dstSize = IntSize(imageWidth.roundToInt(), imageHeight.roundToInt()),
+                                                alpha = fade,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
                             // Measured stats stay on the sleeve's bottom centre. They
                             // fade away with Spotify's lower control deck rather than
                             // following the compact credits to the bottom edge.
@@ -4223,14 +4398,21 @@ fun NowPlayingScreen(
                                     // Stagger each block's artist only if its own title crawls.
                                     var titleOverflowing by remember { mutableStateOf(false) }
                                     val scrolling = scrolls()
-                                    val artistColor = chromeWhite(0.55f)
+                                    val skinTitlePlate = LocalPlayerSkin.current?.titlePlate
+                                    val skinArtistPlate = LocalPlayerSkin.current?.artistPlate
+                                    val artistColor = skinArtistPlate?.textColor ?: chromeWhite(0.55f)
                                     Column {
+                                      // A theme's paper strip behind each line; centred when it asks.
+                                      Box(
+                                        Modifier.fillMaxWidth().skinPlate(skinTitlePlate),
+                                        contentAlignment = if (skinTitlePlate?.center == true) Alignment.Center else Alignment.CenterStart,
+                                      ) {
                                         MarqueeText(
                                             text = song.title,
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontSize = 20.sp,
                                             ),
-                                            color = Color.White,
+                                            color = skinTitlePlate?.textColor ?: Color.White,
                                             enabled = scrolling,
                                             // Before the title, in the artist line's
                                             // colour.
@@ -4244,6 +4426,11 @@ fun NowPlayingScreen(
                                             // lead anywhere; the rest stay plain text.
                                             modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                                         )
+                                      }
+                                      Box(
+                                        Modifier.fillMaxWidth().skinPlate(skinArtistPlate),
+                                        contentAlignment = if (skinArtistPlate?.center == true) Alignment.Center else Alignment.CenterStart,
+                                      ) {
                                         ArtistCreditsMarquee(
                                             text = song.artist,
                                             credits = remember(song.artist, song.artists, song.artistId) {
@@ -4261,6 +4448,7 @@ fun NowPlayingScreen(
                                             startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
                                             onOpenArtist = onOpenArtist,
                                         )
+                                      }
                                     }
                                 }
                             }
@@ -4291,6 +4479,7 @@ fun NowPlayingScreen(
                                         onClick = onToggleLike,
                                         active = liked,
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
+                                        skinRole = if (liked) "liked" else "like",
                                     )
                                     Spacer(Modifier.width(8.dp))
                                 }
@@ -4384,7 +4573,7 @@ fun NowPlayingScreen(
                                         picked = lyricPicker.picks,
                                         onPickLine = lyricPicker.pick,
                                         onTogglePick = lyricPicker.toggle,
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier.fillMaxSize().skinLyricsBox(),
                                     )
                                 }
 
@@ -4592,7 +4781,8 @@ fun NowPlayingScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(lyricSlotHeight),
+                            .height(lyricSlotHeight)
+                            .skinLyricsStripBox(),
                         contentAlignment = Alignment.CenterStart,
                     ) {
                     if (!lyricsOpen && syncedLyricsEnabled && !hideLyricsPreview) {

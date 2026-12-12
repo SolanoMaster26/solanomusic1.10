@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_layout_title">Player style</string>
+    <string name="player_layout_default">Default</string>
+    <string name="player_layout_flow">Flow</string>
+    <string name="player_layout_turntable">Turntable</string>
+    <string name="player_layout_poster">Poster</string>
+    <string name="player_layout_timeline">Timeline</string>
+    <string name="player_layout_lyrics_stage">Lyrics stage</string>
+    <string name="player_layout_clock">Big clock</string>
+    <string name="player_layout_wheel">Click wheel</string>
+    <string name="player_layout_soon">Soon</string>
+    <string name="player_layout_desc_default">The usual player: cover card, title and controls</string>
+    <string name="player_layout_desc_flow">Full-screen cover, big lyrics on top and the controls on the right</string>
+    <string name="player_layout_desc_turntable">The cover is the record label and the arm is the bar; drag the record to seek</string>
+    <string name="player_layout_desc_poster">The cover cropped into a big circle and big lyrics below; move along its edge</string>
+    <string name="player_layout_desc_timeline">The screen split between what you heard and what is left, times on the line; drag to seek</string>
+    <string name="player_layout_desc_lyrics_stage">The lyrics take the whole stage, with the cover and controls kept discreet</string>
+    <string name="player_layout_desc_clock">A big, calm clock for the bedside, with the song small underneath</string>
+    <string name="player_layout_desc_wheel">Spin your finger around the wheel to seek; its sides play, skip and open the menu</string>
+    <string name="player_layout_theme_hint">The active theme frames the cover (polaroid), so the default player is used. Your choice comes back with a theme that has no frame.</string>
+</resources>

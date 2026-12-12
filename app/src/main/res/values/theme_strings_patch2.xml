@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: theme hub strings (tabs, catalog, editor) -->
+<resources>
+    <string name="theme_tab_mine">My themes</string>
+    <string name="theme_tab_download">Download</string>
+    <string name="theme_tab_edit">Customize</string>
+    <string name="theme_catalog_refresh">Refresh</string>
+    <string name="theme_catalog_failed">Could not load catalog: %1$s</string>
+    <string name="theme_catalog_empty">No themes in the catalog yet.</string>
+    <string name="theme_catalog_install">Download and install</string>
+    <string name="theme_catalog_installed">Theme installed: %1$s</string>
+    <string name="theme_edit_name">Name</string>
+    <string name="theme_edit_author">Author</string>
+    <string name="theme_edit_dark">Dark theme</string>
+    <string name="theme_edit_accent">Accent (#RRGGBB)</string>
+    <string name="theme_edit_background">Background</string>
+    <string name="theme_edit_surface">Surface</string>
+    <string name="theme_edit_text">Text</string>
+    <string name="theme_edit_cover_shape">Cover shape</string>
+    <string name="theme_edit_rotate">Spin cover while playing</string>
+    <string name="theme_edit_scale">Cover size: %1$s</string>
+    <string name="theme_edit_glow_radius">Glow: %1$d</string>
+    <string name="theme_edit_save">Save and install theme</string>
+    <string name="theme_edit_saved">Theme saved: %1$s</string>
+</resources>

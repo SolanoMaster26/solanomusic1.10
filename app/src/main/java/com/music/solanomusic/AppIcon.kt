@@ -37,7 +37,16 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
     SamsungNeonViolet("LauncherSamsungNeonViolet", R.mipmap.ic_samsung_neon_violet, R.string.app_icon_samsung_neon_violet, R.mipmap.ic_samsung_neon_violet_foreground),
     PixelNeonSilver("LauncherPixelNeonSilver", R.mipmap.ic_pixel_neon_silver, R.string.app_icon_pixel_neon_silver, R.mipmap.ic_pixel_neon_silver_foreground),
     PixelNeonCyan("LauncherPixelNeonCyan", R.mipmap.ic_pixel_neon_cyan, R.string.app_icon_pixel_neon_cyan, R.mipmap.ic_pixel_neon_cyan_foreground),
-    PixelNeonViolet("LauncherPixelNeonViolet", R.mipmap.ic_pixel_neon_violet, R.string.app_icon_pixel_neon_violet, R.mipmap.ic_pixel_neon_violet_foreground);
+    PixelNeonViolet("LauncherPixelNeonViolet", R.mipmap.ic_pixel_neon_violet, R.string.app_icon_pixel_neon_violet, R.mipmap.ic_pixel_neon_violet_foreground),
+    Extra01("LauncherExtra01", R.mipmap.ic_extra_01, R.string.app_icon_extra_01, R.mipmap.ic_extra_01_foreground),
+    Extra02("LauncherExtra02", R.mipmap.ic_extra_02, R.string.app_icon_extra_02, R.mipmap.ic_extra_02_foreground),
+    Extra03("LauncherExtra03", R.mipmap.ic_extra_03, R.string.app_icon_extra_03, R.mipmap.ic_extra_03_foreground),
+    Extra04("LauncherExtra04", R.mipmap.ic_extra_04, R.string.app_icon_extra_04, R.mipmap.ic_extra_04_foreground),
+    Extra05("LauncherExtra05", R.mipmap.ic_extra_05, R.string.app_icon_extra_05, R.mipmap.ic_extra_05_foreground),
+    Extra06("LauncherExtra06", R.mipmap.ic_extra_06, R.string.app_icon_extra_06, R.mipmap.ic_extra_06_foreground),
+    Extra07("LauncherExtra07", R.mipmap.ic_extra_07, R.string.app_icon_extra_07, R.mipmap.ic_extra_07_foreground),
+    Extra08("LauncherExtra08", R.mipmap.ic_extra_08, R.string.app_icon_extra_08, R.mipmap.ic_extra_08_foreground),
+    Extra09("LauncherExtra09", R.mipmap.ic_extra_09, R.string.app_icon_extra_09, R.mipmap.ic_extra_09_foreground);
 
     private fun component(context: Context) =
         ComponentName(context.packageName, "com.music.solanomusic.$alias")

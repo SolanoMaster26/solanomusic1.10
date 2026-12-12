@@ -319,6 +319,10 @@ interface PlayerSettingsSource {
     val scrubberColorMode: StateFlow<String>
     /** Cover dressing: NONE, VINYL, CASSETTE or TV. */
     val artworkSkin: StateFlow<String>
+    /** Full-player layout id (DEFAULT, FLOW, TURNTABLE...). Has a default so other hosts keep compiling. */
+    val playerLayout: StateFlow<String> get() = kotlinx.coroutines.flow.MutableStateFlow("DEFAULT")
+    /** Saves the full-player layout id. Does nothing by default so other hosts keep compiling. */
+    fun setPlayerLayout(id: String) {}
     val scrubberColor: StateFlow<Int>
     /** ARGB tint for the transport buttons; 0 keeps the default white. */
     val playerButtonColor: StateFlow<Int>

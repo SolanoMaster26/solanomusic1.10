@@ -54,7 +54,7 @@ object AppUpdateChecker {
     private const val CACHE_SUBDIR = "updates"
 
     private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/kushagrasinghx/BitChord/releases/latest"
+        "https://api.github.com/repos/SolanoMaster26/solanomusic1.10/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -69,6 +69,23 @@ object AppUpdateChecker {
         data class Failed(val message: String) : DownloadState
     }
 
+    /** How a check asked for by hand went, for the Settings row. */
+    enum class CheckState { Idle, Checking, UpToDate, Failed }
+
+    private val _checkState = MutableStateFlow(CheckState.Idle)
+    val checkState = _checkState.asStateFlow()
+
+    /** The Settings row's check: same as [check], but it says how it went. */
+    suspend fun checkNow() {
+        _checkState.value = CheckState.Checking
+        val ok = check()
+        _checkState.value = when {
+            !ok -> CheckState.Failed
+            _available.value != null -> CheckState.Idle
+            else -> CheckState.UpToDate
+        }
+    }
+
     private val _download = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val download = _download.asStateFlow()
 
@@ -77,28 +94,30 @@ object AppUpdateChecker {
     private var downloadCancelled = false
 
     /**
-     * Disabled in SolanoMusic: the upstream repo's releases are not SolanoMusic builds,
-     * so offering them as "updates" would be wrong. Nothing is fetched and
-     * [available] stays null, so no update dialog ever shows.
+     * On: [LATEST_RELEASE_URL] is SolanoMusic's own repo, so its latest release is what the
+     * app offers as an update.
      */
-    private const val UPDATE_CHECK_ENABLED = false
+    private const val UPDATE_CHECK_ENABLED = true
 
-    suspend fun check() = withContext(Dispatchers.IO) {
-        if (!UPDATE_CHECK_ENABLED) return@withContext
+    /** True when GitHub answered and the answer could be read, whether or not there is an update. */
+    suspend fun check(): Boolean = withContext(Dispatchers.IO) {
+        if (!UPDATE_CHECK_ENABLED) return@withContext false
         runCatching {
             val request = Request.Builder().url(LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body?.string()
-            } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+            } ?: error("No answer from GitHub")
+            val release = json.parseToJsonElement(body) as? JsonObject ?: error("Unreadable release")
+            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: error("Release without a tag")
+            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: error("Release without a link")
             val asset = selectUpdateApk(release, Build.SUPPORTED_ABIS.toList(), BuildConfig.UPDATE_APK_PREFIX)
             val notes = release["body"]?.jsonPrimitive?.contentOrNull
             val latest = tag.removePrefix("v")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
+            // What the dialog calls the update: the release's title ("6.7 pacha rev4"), else the tag.
+            val title = release["name"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+            if (isUpdateAvailable(tag, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)) {
                 _available.value = UpdateInfo(
-                    version = latest,
+                    version = title ?: latest,
                     releaseUrl = url,
                     apkUrl = asset?.url,
                     apkSha256 = asset?.sha256,
@@ -106,7 +125,7 @@ object AppUpdateChecker {
                     notes = notes,
                 )
             }
-        }
+        }.isSuccess
     }
 
     /**
@@ -186,7 +205,8 @@ object AppUpdateChecker {
             val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
             // Drop anything left over from an earlier attempt.
             dir.listFiles()?.forEach { it.delete() }
-            val target = File(dir, "solanomusic-${info.version}.apk")
+            // The version is free text now ("6.7 pacha rev4"): keep it out of the file name.
+            val target = File(dir, "solanomusic-${info.version.replace(Regex("[^A-Za-z0-9._-]"), "_")}.apk")
 
             val request = Request.Builder().url(url).build()
             val digest = MessageDigest.getInstance("SHA-256")
@@ -304,6 +324,19 @@ object AppUpdateChecker {
     /** Whether a downloaded APK's package is the one installed; an unreadable archive is not. */
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
+
+    /**
+     * Whether the release tagged [tag] is newer than this build.
+     *
+     * A tag that is a whole number ("44" or "v44") is the release's `versionCode`, the number
+     * bumped in the root build.gradle.kts, and is compared with this build's own code — so the
+     * version name and the release title can be anything. Any other tag ("v6.7.4") falls back
+     * to comparing it with the version name, as before.
+     */
+    internal fun isUpdateAvailable(tag: String, currentCode: Int, currentName: String): Boolean {
+        val code = tag.trim().removePrefix("v").removePrefix("V").toIntOrNull()
+        return if (code != null) code > currentCode else isNewer(tag.removePrefix("v"), currentName)
+    }
 
     /** A version split into its numeric dotted parts and whether it carries a "-suffix" (e.g. "-beta2"). */
     private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)

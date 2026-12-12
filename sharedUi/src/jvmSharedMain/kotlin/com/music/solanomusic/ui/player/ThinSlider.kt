@@ -43,7 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
@@ -119,6 +121,12 @@ fun ThinSlider(
     style: String = "THIN",
     /** Two or more colours spread over the played part of the bar, e.g. a rainbow. */
     gradient: List<Color>? = null,
+    /**
+     * A theme's pictures for the bar, each stretched over the bar's full width: the played one is
+     * shown up to the playhead, the unplayed one from the playhead on. They replace the two colours.
+     */
+    activeImage: ImageBitmap? = null,
+    inactiveImage: ImageBitmap? = null,
 ) {
     var dragging by remember { mutableStateOf(false) }
     val height by animateDpAsState(
@@ -216,8 +224,15 @@ fun ThinSlider(
                     size = Size(size.width, lineH),
                     cornerRadius = CornerRadius(lineH / 2f),
                 )
-            } else if (style != "WAVEFORM") {
+            } else if (style != "WAVEFORM" && inactiveImage == null) {
                 drawRoundRect(color = inactiveColor, cornerRadius = radius)
+            }
+            if (inactiveImage != null && style != "WAVEFORM" && style != "RIBBONS") {
+                // From the playhead on, so the picture's unplayed part shows past the fill.
+                val from = (size.width * value.coerceIn(0f, 1f) - size.height / 2f).coerceAtLeast(0f)
+                clipRect(left = from, right = size.width) {
+                    drawStretched(inactiveImage, 0f, 0f, size.width, size.height)
+                }
             }
             // Between the two track colours, and drawn *under* the played fill:
             // once the playhead reaches the window the transition is no longer
@@ -283,11 +298,17 @@ fun ThinSlider(
                     SolidColor(activeColor.copy(alpha = alpha))
                 }
                 if (capsuleStyle) {
-                    drawRoundRect(
-                        brush = brush,
-                        size = Size(fillWidth, size.height),
-                        cornerRadius = radius,
-                    )
+                    if (activeImage != null) {
+                        clipRect(left = 0f, right = fillWidth) {
+                            drawStretched(activeImage, 0f, 0f, size.width, size.height)
+                        }
+                    } else {
+                        drawRoundRect(
+                            brush = brush,
+                            size = Size(fillWidth, size.height),
+                            cornerRadius = radius,
+                        )
+                    }
                     if (style == "INDICATOR") {
                         drawCircle(
                             color = Color.White,

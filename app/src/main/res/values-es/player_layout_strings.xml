@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_layout_title">Estilo del reproductor</string>
+    <string name="player_layout_default">Predeterminado</string>
+    <string name="player_layout_flow">Flow</string>
+    <string name="player_layout_turntable">Tocadiscos</string>
+    <string name="player_layout_poster">P&#243;ster</string>
+    <string name="player_layout_timeline">L&#237;nea de tiempo</string>
+    <string name="player_layout_lyrics_stage">Escenario de la letra</string>
+    <string name="player_layout_clock">Reloj grande</string>
+    <string name="player_layout_wheel">Rueda t&#225;ctil</string>
+    <string name="player_layout_soon">Pr&#243;ximamente</string>
+    <string name="player_layout_desc_default">El reproductor de siempre: tarjeta de portada, t&#237;tulo y controles</string>
+    <string name="player_layout_desc_flow">La portada a pantalla completa, la letra grande encima y los controles a la derecha</string>
+    <string name="player_layout_desc_turntable">La portada es la etiqueta del disco y el brazo es la barra; arrastra el disco para moverte</string>
+    <string name="player_layout_desc_poster">La portada recortada en un gran c&#237;rculo y la letra grande debajo; avanza por su borde</string>
+    <string name="player_layout_desc_timeline">La pantalla dividida entre lo escuchado y lo que queda, con los tiempos en la l&#237;nea; arrastra para avanzar</string>
+    <string name="player_layout_desc_lyrics_stage">La letra ocupa todo el escenario, con la portada y los controles discretos</string>
+    <string name="player_layout_desc_clock">Un reloj grande y tranquilo para la mesilla, con la canci&#243;n peque&#241;a debajo</string>
+    <string name="player_layout_desc_wheel">Gira el dedo por la rueda para avanzar; sus lados reproducen, saltan y abren el men&#250;</string>
+    <string name="player_layout_theme_hint">El tema activo enmarca la portada (polaroid), as&#237; que se usa el reproductor predeterminado. Tu elecci&#243;n vuelve con un tema sin marco.</string>
+</resources>

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "solano-amoled",
+  "name": "Solano AMOLED",
+  "author": "Solano",
+  "dark": true,
+  "colors": {
+    "accent": "#00E5A8",
+    "background": "#000000",
+    "surface": "#000000",
+    "card": "#000000",
+    "text": "#FFFFFF",
+    "textSecondary": "#A1A1B5",
+    "outline": "#333333"
+  },
+  "corners": 16,
+  "player": {
+    "buttons": { "color": "#FFFFFF", "accent": "#00E5A8", "style": "RING", "shape": "circle", "playColor": "#00E5A8" },
+    "progress": { "active": "#00E5A8", "inactive": "#333333", "style": "PILL" },
+    "cover": { "shape": "circle", "rotate": true, "glow": "#00E5A8", "glowRadius": 16, "scale": 1.0 }
+  },
+  "mini": { "color": "#000000", "corners": 22, "bounce": true },
+  "bar": { "color": "#000000", "active": "#00E5A8", "inactive": "#A1A1B5", "corners": 24 }
+}

@@ -105,8 +105,8 @@ A theme is a folder with a `manifest.json` and some images. **No code ever runs.
 
 ### 🪞 Looks and appearance
 
-- **Looks**: named snapshots of theme, colours, player, text and icons. Apply a built-in one or browse the **Prism community** gallery.
-- **Share anywhere**: copy a look as a `PRISMLOOK1:` code, paste one from the clipboard, or import and export `.prismlook` files (assets are size- and hash-verified).
+- **Looks**: named snapshots of theme, colours, player, text and icons. Apply a built-in one or browse the **Solano community** gallery.
+- **Share anywhere**: copy a look as a `ZIP:` code, paste one from the clipboard, or import and export `.zip` files (assets are size- and hash-verified).
 - **Theme & colours**: light, dark or pure black, and an accent taken from the artwork, a custom colour, or the system.
 - **Icons page**: choose the icon pack, weight, fill, rounded corners and the "liked" star.
 - **Custom background**: your own image, animated GIF/WebP or a short muted looping video behind the whole app, with an adjustable dim so text stays readable.

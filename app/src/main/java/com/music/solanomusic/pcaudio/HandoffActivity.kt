@@ -106,7 +106,15 @@ class HandoffActivity : ComponentActivity() {
             adapter = names
             setOnItemClickListener { _, _, i, _ -> found.getOrNull(i)?.let(::choose) }
         }
-        show(builder().setTitle(if (quick) R.string.handoff_searching else R.string.handoff_pick).setView(list).setNegativeButton(android.R.string.cancel, null).create())
+        show(
+            builder().setTitle(if (quick) R.string.handoff_searching else R.string.handoff_pick)
+                .setView(list)
+                .setNeutralButton(R.string.handoff_forget_pcs, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create(),
+        )
+        // Set after showing, so the button doesn't close the dialog (and the screen) itself.
+        dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { forgetList() }
         discovery = PcDiscovery(this, onChange = { devices ->
             found.clear()
             found.addAll(devices)
@@ -224,7 +232,6 @@ class HandoffActivity : ComponentActivity() {
             addView(TextView(this@HandoffActivity).apply { setText(R.string.handoff_volume) })
             addView(volume)
             addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(button(getString(R.string.handoff_forget)) { forgetPc(target) })
         }
         show(builder().setTitle("Handoff · ${target.device.name}").setView(root).setNegativeButton(R.string.handoff_close, null).create())
 
@@ -260,13 +267,30 @@ class HandoffActivity : ComponentActivity() {
         }
     }
 
-    /** Unlinks if this PC is in use and drops its token: next time it asks for the code again. */
-    private fun forgetPc(target: Target) {
-        polling?.cancel()
-        if (PcLink.state.value.name == target.device.name) PcLink.disconnect(resumeHere = false)
-        PcTokenStore.forget(this, target.device.deviceId)
-        say(getString(R.string.handoff_forget_done))
-        finish()
+    /**
+     * Every paired PC, reachable or not, to be forgotten: the PC doesn't have to be on.
+     * Next time it is picked, it asks for the code again.
+     */
+    private fun forgetList() {
+        val pcs = PcTokenStore.paired(this)
+        if (pcs.isEmpty()) {
+            say(getString(R.string.handoff_forget_none))
+            return
+        }
+        discovery?.stop()
+        autoPick?.cancel()
+        show(
+            builder().setTitle(R.string.handoff_forget_pcs)
+                .setItems(pcs.map { it.second }.toTypedArray()) { _, i ->
+                    val (deviceId, name) = pcs[i]
+                    if (PcLink.state.value.name == name) PcLink.disconnect(resumeHere = false)
+                    PcTokenStore.forget(this, deviceId)
+                    say(getString(R.string.handoff_forget_done))
+                    finish()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .create(),
+        )
     }
 
     /** One call to the PC; null on any failure. A 401 means it forgot this phone. */

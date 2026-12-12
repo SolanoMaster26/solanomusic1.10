@@ -87,12 +87,45 @@ internal class StableSessionPlayer(
                 state
             }
         }
+        // A receiver (Cast, the watch, a PC) is the speaker: the phone's own player sits
+        // stopped, so its timeline has no length and is not seekable, yet the delegate knows
+        // the receiver's. Tried first; if SimpleBasePlayer refuses the result, the plain
+        // state is used, so a state can never be what takes the app down.
+        return try {
+            buildState(p, timeline, playbackState, withRemoteLength = true)
+        } catch (e: IllegalArgumentException) {
+            buildState(p, timeline, playbackState, withRemoteLength = false)
+        }
+    }
+
+    private fun buildState(p: Player, timeline: Timeline, playbackState: Int, withRemoteLength: Boolean): State {
+        val index = p.currentMediaItemIndex
+        val remoteMs = p.duration
+        val lengthless = withRemoteLength && !timeline.isEmpty && remoteMs != C.TIME_UNSET && remoteMs > 0L &&
+            index in 0 until timeline.windowCount &&
+            timeline.getWindow(index, Timeline.Window()).durationUs == C.TIME_UNSET
+        val shown: Timeline = when {
+            timeline.isEmpty -> timeline
+            lengthless -> KnownLengthTimeline(QueueOrderTimeline(timeline), index, remoteMs * 1000L)
+            else -> QueueOrderTimeline(timeline)
+        }
+        val commands = if (lengthless) {
+            p.availableCommands.buildUpon()
+                .addAll(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD)
+                .build()
+        } else {
+            p.availableCommands
+        }
         return State.Builder()
-            .setAvailableCommands(p.availableCommands)
+            .setAvailableCommands(commands)
             .setPlayWhenReady(p.playWhenReady, playWhenReadyReason)
             .setPlaybackState(playbackState)
             .setPlaybackSuppressionReason(p.playbackSuppressionReason)
-            .setPlayerError(p.playerError)
+            // An error is only allowed on an idle player. While a receiver is the speaker the
+            // delegate reports it as ready, but the stopped phone player underneath can still
+            // fail to load a stream (a 401, say) and carry the error: building that pair threw
+            // and closed the app.
+            .setPlayerError(if (playbackState == Player.STATE_IDLE) p.playerError else null)
             .setRepeatMode(p.repeatMode)
             .setShuffleModeEnabled(p.shuffleModeEnabled)
             .setIsLoading(p.isLoading)
@@ -108,7 +141,7 @@ internal class StableSessionPlayer(
             .setDeviceVolume(p.deviceVolume)
             .setIsDeviceMuted(p.isDeviceMuted)
             .setPlaylist(
-                if (timeline.isEmpty) timeline else QueueOrderTimeline(timeline),
+                shown,
                 p.currentTracks,
                 p.mediaMetadata,
             )
@@ -310,4 +343,22 @@ internal class QueueOrderTimeline(timeline: Timeline) : ForwardingTimeline(timel
     override fun getFirstWindowIndex(shuffleModeEnabled: Boolean): Int = timeline.getFirstWindowIndex(false)
 
     override fun getLastWindowIndex(shuffleModeEnabled: Boolean): Int = timeline.getLastWindowIndex(false)
+}
+
+/** [timeline] with the length [durationUs] given to the window at [index], which is then seekable. */
+@OptIn(UnstableApi::class)
+internal class KnownLengthTimeline(
+    timeline: Timeline,
+    private val index: Int,
+    private val durationUs: Long,
+) : ForwardingTimeline(timeline) {
+    override fun getWindow(windowIndex: Int, window: Timeline.Window, defaultPositionProjectionUs: Long): Timeline.Window {
+        super.getWindow(windowIndex, window, defaultPositionProjectionUs)
+        if (windowIndex == index) {
+            window.durationUs = durationUs
+            window.isSeekable = true
+            window.isDynamic = false
+        }
+        return window
+    }
 }

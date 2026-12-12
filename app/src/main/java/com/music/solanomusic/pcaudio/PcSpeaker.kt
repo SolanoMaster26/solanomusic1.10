@@ -3,12 +3,16 @@ package com.music.solanomusic.pcaudio
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import com.music.solanomusic.R
+import com.music.solanomusic.data.model.Song
+import com.music.solanomusic.playback.BoundedQueuePlanner
+import com.music.solanomusic.playback.toMediaItem
 import com.music.solanomusic.playback.cast.CastSink
 import com.music.solanomusic.playback.cast.RemoteSpeaker
 import kotlinx.coroutines.CoroutineScope
@@ -141,6 +145,9 @@ internal class PcSpeaker(
     private var lastRawPositionMs = -1L
     private var stuckPolls = 0
 
+    /** The PC is playing something the phone's queue doesn't have: its queue is being fetched. */
+    private var adoptingId: String? = null
+
     private var aheadJob: Job? = null
     private var commands: Channel<() -> Unit>? = null
     private var poller: Job? = null
@@ -212,6 +219,7 @@ internal class PcSpeaker(
         empties = 0
         status = null
         queueDirty = false
+        adoptingId = null
         val position = player.currentPosition.coerceAtLeast(0L)
         // The phone goes quiet first, so the two are never both audible — and
         // idle, not just paused, so it doesn't fetch every song the PC plays.
@@ -341,7 +349,24 @@ internal class PcSpeaker(
 
     // ---- the phone's player moved -------------------------------------------------
 
-    override fun onLocalTransition(item: MediaItem?, reason: Int) {
+    /**
+     * Runs [block] so that whatever goes wrong while the PC is the speaker is logged and
+     * ends here: these paths run on the main thread with no handler above them, and an
+     * exception on one closes the whole app.
+     */
+    private inline fun guarded(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "$what failed", e)
+        }
+    }
+
+    override fun onLocalTransition(item: MediaItem?, reason: Int) = guarded("onLocalTransition") {
+        transition(item, reason)
+    }
+
+    private fun transition(item: MediaItem?, reason: Int) {
         item ?: return
         if (!active) {
             // Linked and waiting: something new from search, a tap on a song.
@@ -374,7 +399,7 @@ internal class PcSpeaker(
         aheadJob?.cancel()
         aheadJob = scope.launch {
             delay(AHEAD_DELAY_MS)
-            sendAhead()
+            guarded("sendAhead") { sendAhead() }
         }
     }
 
@@ -407,13 +432,13 @@ internal class PcSpeaker(
 
     override fun onLocalRepeatChanged(repeatMode: Int) = Unit
 
-    override fun onLocalStartedPlaying(player: Player) {
+    override fun onLocalStartedPlaying(player: Player) = guarded("onLocalStartedPlaying") {
         if (!active) {
             armed?.let { if (player.currentMediaItem != null) begin(it, play = true) }
-            return
+        } else {
+            player.pause()
+            play()
         }
-        player.pause()
-        play()
     }
 
     // ---- loading ----------------------------------------------------------------------
@@ -520,6 +545,7 @@ internal class PcSpeaker(
             }
         }
 
+        Log.d(TAG, "status id=${s.id} playing=${s.playing} pos=${s.positionMs} dur=${s.durationMs} rows=${s.rows.size} loading=$loading")
         val volumeChanged = status?.let { it.volume != s.volume } ?: true
         status = s
         // The PC's word on play state wins — someone paused it on the PC itself.
@@ -533,13 +559,61 @@ internal class PcSpeaker(
             finished = false
             val player = localPlayer()
             if (player != null && player.currentMediaItem?.mediaId != s.id) {
-                // The PC moved on by itself: the phone's queue follows.
-                indexOf(player, s.id)?.let { player.seekTo(it, 0L) }
+                // The PC moved on by itself: the phone's queue follows. A song the phone's
+                // queue doesn't have (something new played on the PC, or past what the phone
+                // loaded) means taking the PC's queue over.
+                val index = indexOf(player, s.id)
+                if (index != null) player.seekTo(index, 0L) else adoptPcQueue(s.id)
+            } else {
+                adoptingId = null
+            }
+            // The phone stays quiet and idle while the PC plays. Something else (a preload, a
+            // seek) can wake it, and it then tries to load the song and fails on its own.
+            if (player != null && player.playbackState != Player.STATE_IDLE) {
+                player.pause()
+                player.stop()
             }
         }
         sink?.onRemotePlaybackChanged()
         if (volumeChanged) sink?.onRemoteVolumeChanged()
         changed()
+    }
+
+    /**
+     * The PC plays [id] and the phone's queue has no such song: the phone's copy of the queue
+     * becomes the PC's, left stopped (the PC owns the clock), so the app, the notification and
+     * the lock screen show what is really playing. Once per song.
+     */
+    private fun adoptPcQueue(id: String) {
+        val t = target ?: return
+        if (adoptingId == id) return
+        adoptingId = id
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) { http(t, "GET", "/queue", null) }
+                if (!active || target !== t || status?.id != id) return@launch
+                if (response?.status != 200) return@launch
+                val list = runCatching { JSONObject(response.body).optJSONArray("songs") }.getOrNull() ?: return@launch
+                val songs = (0 until list.length()).mapNotNull { n ->
+                    val row = list.optJSONObject(n) ?: return@mapNotNull null
+                    val rowId = row.optString("id").takeIf { HandoffQueue.YOUTUBE_ID.matches(it) } ?: return@mapNotNull null
+                    Song(
+                        videoId = rowId,
+                        title = row.optString("title"),
+                        artist = row.optString("artist"),
+                        thumbnailUrl = row.optString("thumbnail").takeIf { it.startsWith("https://") }
+                            ?: "https://i.ytimg.com/vi/$rowId/hqdefault.jpg",
+                    )
+                }.take(BoundedQueuePlanner.MAX_PHYSICAL_CONTEXT)
+                val at = songs.indexOfFirst { it.videoId == id }
+                val player = localPlayer() ?: return@launch
+                if (at < 0 || player.currentMediaItem?.mediaId == id) return@launch
+                player.setMediaItems(songs.map { it.toMediaItem() }, at, 0L)
+                changed()
+            } catch (e: Exception) {
+                Log.e(TAG, "adoptPcQueue failed", e)
+            }
+        }
     }
 
     /** The PC ran out of what it holds; the phone's queue, if it has more, goes on. */
@@ -580,12 +654,23 @@ internal class PcSpeaker(
                 }
                 response?.status == 200 -> {
                     fails = 0
-                    runCatching { JSONObject(response.body) }.getOrNull()?.let(::onStatus)
+                    val json = runCatching { JSONObject(response.body) }.getOrNull()
+                    if (json == null) {
+                        Log.w(TAG, "GET /player: not JSON: ${response.body.take(200)}")
+                    } else {
+                        guarded("onStatus") { onStatus(json) }
+                    }
                 }
                 ++fails >= MAX_FAILS -> {
                     lost(forgetToken = false, message = R.string.handoff_lost)
                     return
                 }
+            }
+            // A song that never shows up on the PC must not hold the phone at 0:00 for good.
+            if (loading && SystemClock.elapsedRealtime() - loadingSince > LOAD_TIMEOUT_MS) {
+                loading = false
+                sink?.onRemotePlaybackChanged()
+                changed()
             }
             delay(if (loading) 400L else 1_000L)
         }
@@ -621,6 +706,7 @@ internal class PcSpeaker(
         Toast.makeText(app, app.getString(message, *args), Toast.LENGTH_LONG).show()
 
     private companion object {
+        const val TAG = "PcSpeaker"
         const val SEEK_GRACE_MS = 2_500L
         const val LOAD_TIMEOUT_MS = 8_000L
         const val MAX_FAILS = 10

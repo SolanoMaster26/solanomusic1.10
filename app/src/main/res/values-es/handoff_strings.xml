@@ -25,4 +25,6 @@
     <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Demasiados códigos incorrectos. Espera unos 15 segundos y escribe el código nuevo que muestra la PC.</string>
     <string name="handoff_forget">Olvidar esta PC</string>
     <string name="handoff_forget_done">PC olvidada</string>
+    <string name="handoff_forget_pcs">Olvidar PCs</string>
+    <string name="handoff_forget_none">No hay PCs emparejadas</string>
 </resources>

@@ -27,6 +27,18 @@ object PcTokenStore {
             .apply()
     }
 
+    /** Every PC this phone is paired with, as (deviceId, name), whether or not it is reachable now. */
+    fun paired(context: Context): List<Pair<String, String>> {
+        val p = prefs(context)
+        return p.all.keys
+            .filter { it.startsWith("token:") }
+            .map { key ->
+                val id = key.removePrefix("token:")
+                id to (p.getString("name:$id", null) ?: id)
+            }
+            .sortedBy { it.second.lowercase() }
+    }
+
     /** After a 401: the PC forgot this phone. */
     fun forget(context: Context, deviceId: String) {
         prefs(context).edit().remove("token:$deviceId").remove("name:$deviceId").apply()

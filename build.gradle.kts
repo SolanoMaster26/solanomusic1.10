@@ -41,8 +41,8 @@ buildscript {
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["solanomusicVersionCode"] = 52
-extra["solanomusicVersionName"] = "SolanoMusic 8.1 Rev2 Apple Pie"
+extra["solanomusicVersionCode"] = 53
+extra["solanomusicVersionName"] = "8.3 Rev6 Blue"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",

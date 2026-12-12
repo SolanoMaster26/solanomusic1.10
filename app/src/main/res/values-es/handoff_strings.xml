@@ -23,4 +23,6 @@
     <string name="pcaudio_code_ok" tools:ignore="MissingTranslation">Emparejar</string>
     <string name="pcaudio_code_bad" tools:ignore="MissingTranslation">Código incorrecto. Revisa la PC e inténtalo de nuevo.</string>
     <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Demasiados códigos incorrectos. Espera unos 15 segundos y escribe el código nuevo que muestra la PC.</string>
+    <string name="handoff_forget">Olvidar esta PC</string>
+    <string name="handoff_forget_done">PC olvidada</string>
 </resources>

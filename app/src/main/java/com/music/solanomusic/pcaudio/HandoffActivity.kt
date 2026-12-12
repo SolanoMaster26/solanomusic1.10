@@ -224,6 +224,7 @@ class HandoffActivity : ComponentActivity() {
             addView(TextView(this@HandoffActivity).apply { setText(R.string.handoff_volume) })
             addView(volume)
             addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(button(getString(R.string.handoff_forget)) { forgetPc(target) })
         }
         show(builder().setTitle("Handoff · ${target.device.name}").setView(root).setNegativeButton(R.string.handoff_close, null).create())
 
@@ -257,6 +258,15 @@ class HandoffActivity : ComponentActivity() {
                 delay(1_000)
             }
         }
+    }
+
+    /** Unlinks if this PC is in use and drops its token: next time it asks for the code again. */
+    private fun forgetPc(target: Target) {
+        polling?.cancel()
+        if (PcLink.state.value.name == target.device.name) PcLink.disconnect(resumeHere = false)
+        PcTokenStore.forget(this, target.device.deviceId)
+        say(getString(R.string.handoff_forget_done))
+        finish()
     }
 
     /** One call to the PC; null on any failure. A 401 means it forgot this phone. */

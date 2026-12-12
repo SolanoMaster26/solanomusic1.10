@@ -52,7 +52,7 @@ Lossless playback · a player that changes shape · themes you can draw · hand 
 |---|---|
 | 🎛️ **Eight player styles** | Flow, Turntable, Poster, Timeline, Lyrics stage, Big clock, Click wheel, plus the classic screen. Long-press an empty spot in the player to switch on the fly. |
 | 🎨 **Themes without code** | Install, download or draw your own theme with a single `manifest.json`: stickers, cover frames, title plates, image progress bars, lyric boxes. |
-| 🪞 **Looks** | One snapshot of theme, colours, player and icons. Share it as a code or a `.prismlook` file. |
+| 🪞 **Looks** | One snapshot of theme, colours, player and icons. Share it as a code or a `.zip` file. |
 | 🖥️ **Hand off to your PC** | Send the song and your queue to a paired PC over Wi-Fi, bring it back, and control the PC's volume mixer from the phone. Needs a companion program on the PC. |
 | 💿 **Hi-Res lossless** | FLAC/ALAC from a module source, bit-perfect USB DAC output, crossfade, Automix. |
 | 🪪 **SolanoMusic Pass** | A collectible listening ID with tiers, printed only on your device. |

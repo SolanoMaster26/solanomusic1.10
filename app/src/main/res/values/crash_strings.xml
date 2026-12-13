@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="crash_title" tools:ignore="MissingTranslation">SolanoMusic closed unexpectedly</string>
+    <string name="crash_message" tools:ignore="MissingTranslation">The error was saved on this device. Share it to help find the cause. It is only sent if you choose an app to send it with.</string>
+    <string name="crash_share" tools:ignore="MissingTranslation">Share error</string>
+    <string name="crash_dismiss" tools:ignore="MissingTranslation">Not now</string>
+</resources>

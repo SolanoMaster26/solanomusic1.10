@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_extra_01">Galaxia</string>
+    <string name="app_icon_extra_02">Noche estrellada</string>
+    <string name="app_icon_extra_03">Naranja</string>
+    <string name="app_icon_extra_04">Minecraft</string>
+    <string name="app_icon_extra_05">Neón</string>
+    <string name="app_icon_extra_06">Círculo azul</string>
+    <string name="app_icon_extra_07">Círculo rosa</string>
+    <string name="app_icon_extra_08">Mascota</string>
+    <string name="app_icon_extra_09">CR7</string>
+</resources>

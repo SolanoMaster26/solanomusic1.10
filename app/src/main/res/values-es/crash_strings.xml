@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">SolanoMusic se cerró inesperadamente</string>
+    <string name="crash_message">El error se guardó en este dispositivo. Compártelo para ayudar a encontrar la causa. Solo se envía si eliges una app para mandarlo.</string>
+    <string name="crash_share">Compartir error</string>
+    <string name="crash_dismiss">Ahora no</string>
+</resources>

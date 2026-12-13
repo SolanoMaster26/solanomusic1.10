@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pcmixer_title">PC mixer</string>
+    <string name="pcmixer_close">Close</string>
+    <string name="pcmixer_change_pc">Change PC</string>
+    <string name="pcmixer_searching">Looking for Solano Volume on your Wi-Fi…</string>
+    <string name="pcmixer_not_found">Solano Volume was not found on this Wi-Fi.</string>
+    <string name="pcmixer_connected">Connected to %1$s</string>
+    <string name="pcmixer_unreachable">Can\'t reach %1$s. Is Solano Volume open on the PC?</string>
+    <string name="pcmixer_address_title">PC address</string>
+    <string name="pcmixer_address_body">Open Solano Volume\'s tray menu on the PC (Control from phone) to see the address.</string>
+    <string name="pcmixer_address_hint">192.168.1.20:8765</string>
+    <string name="pcmixer_address_invalid">That address is not valid.</string>
+    <string name="pcmixer_pin_hint">PIN (leave empty if none)</string>
+    <string name="pcmixer_pin_needed">The PC asks for a PIN.</string>
+    <string name="pcmixer_pin_title">PIN of the PC</string>
+    <string name="pcmixer_save">Save</string>
+    <string name="pcmixer_search">Search</string>
+    <string name="pcmixer_output">Output</string>
+    <string name="pcmixer_master">Master volume</string>
+    <string name="pcmixer_apps">Apps</string>
+    <string name="pcmixer_no_apps">No app is playing sound.</string>
+    <string name="pcmixer_mic">Microphone</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="lock_lyrics_title" tools:ignore="MissingTranslation">Lyrics on lock screen</string>
+    <string name="lock_lyrics_subtitle" tools:ignore="MissingTranslation">Opens a black page with the synced lyrics. It stays visible when you lock the phone, and the screen stays on while a song plays.</string>
+    <string name="lock_lyrics_none" tools:ignore="MissingTranslation">No synced lyrics for this song</string>
+    <string name="lock_lyrics_auto_title" tools:ignore="MissingTranslation">Open lyrics when locking</string>
+    <string name="lock_lyrics_auto_subtitle" tools:ignore="MissingTranslation">If music is playing, the lyrics appear on their own, dimmed like an always-on display. Needs “display over other apps”.</string>
+</resources>

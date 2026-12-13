@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pass_ach_header" tools:ignore="MissingTranslation">Achievements</string>
+    <string name="pass_ach_footer" tools:ignore="MissingTranslation">Badges are earned from what you listen to on this device and stay on it. Once earned, a badge is kept.</string>
+    <string name="pass_ach_genres_off" tools:ignore="MissingTranslation">Genre badges need Replay genres turned on.</string>
+    <string name="pass_ach_unlocked" tools:ignore="MissingTranslation">Badge unlocked: %1$s</string>
+    <string name="pass_ach_streak_now" tools:ignore="MissingTranslation">Current streak</string>
+    <plurals name="pass_ach_days" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="pass_ach_streak_title" tools:ignore="MissingTranslation">%1$d-day streak</string>
+    <string name="pass_ach_streak_desc" tools:ignore="MissingTranslation">Listen at least a minute a day, %1$d days in a row.</string>
+    <string name="pass_ach_genres_title" tools:ignore="MissingTranslation">%1$d genres</string>
+    <string name="pass_ach_genres_desc" tools:ignore="MissingTranslation">Listen to artists from %1$d different genres.</string>
+    <string name="pass_ach_explorer_title" tools:ignore="MissingTranslation">%1$d new genres in a month</string>
+    <string name="pass_ach_explorer_desc" tools:ignore="MissingTranslation">Discover %1$d genres you had not heard before, within a single month.</string>
+    <plurals name="pass_ach_albums_title" tools:ignore="MissingTranslation">
+        <item quantity="one">%1$d full album</item>
+        <item quantity="other">%1$d full albums</item>
+    </plurals>
+    <string name="pass_ach_albums_desc" tools:ignore="MissingTranslation">An album counts once you have heard %1$d different songs from it.</string>
+</resources>

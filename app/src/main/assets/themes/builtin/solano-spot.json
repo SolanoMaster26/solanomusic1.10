@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "solano-spot",
+  "name": "Solano Spot",
+  "author": "Solano",
+  "dark": true,
+  "colors": {
+    "accent": "#1DB954",
+    "background": "#121212",
+    "surface": "#121212",
+    "card": "#121212",
+    "text": "#FFFFFF",
+    "textSecondary": "#A1A1B5",
+    "outline": "#333333"
+  },
+  "corners": 16,
+  "player": {
+    "buttons": { "color": "#FFFFFF", "accent": "#1DB954", "style": "CLASSIC", "shape": "circle", "playColor": "#1DB954" },
+    "progress": { "active": "#1DB954", "inactive": "#333333", "style": "PILL" },
+    "cover": { "shape": "rounded", "rotate": true, "glow": "#1DB954", "glowRadius": 16, "scale": 1.0 }
+  },
+  "mini": { "color": "#121212", "corners": 22, "bounce": true },
+  "bar": { "color": "#121212", "active": "#1DB954", "inactive": "#A1A1B5", "corners": 24 }
+}

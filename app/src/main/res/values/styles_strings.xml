@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: the Styles page (swipe through the installed themes) -->
+<resources>
+    <string name="styles">Styles</string>
+    <string name="styles_subtitle">Swipe through your themes and pick one</string>
+    <string name="styles_edit">Edit</string>
+    <string name="styles_set">Set</string>
+    <string name="styles_in_use">In use</string>
+    <string name="styles_default">Normal look</string>
+    <string name="styles_default_subtitle">The app\'s own design</string>
+    <string name="styles_applied">Style set: %1$s</string>
+</resources>

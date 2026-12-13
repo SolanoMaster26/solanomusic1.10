@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_button_color">Color de los botones</string>
+    <string name="scrubber_thread">Hilo</string>
+    <string name="scrubber_bold">Negrita</string>
+    <string name="scrubber_indicator">Indicador</string>
+    <string name="scrubber_waveform">Forma de onda</string>
+    <string name="scrubber_ribbons">Cintas</string>
+    <string name="scrubber_color">Color de la barra de progreso</string>
+    <string name="scrubber_color_default">Predeterminado</string>
+    <string name="scrubber_color_rainbow">Arcoíris</string>
+    <string name="scrubber_color_custom">Personalizado</string>
+    <string name="custom_font">Fuente personalizada</string>
+    <string name="custom_font_pick">Elegir un archivo .ttf / .otf</string>
+    <string name="custom_font_remove">Quitar la fuente personalizada</string>
+    <string name="custom_font_invalid">Ese archivo no es una fuente válida</string>
+    <string name="artwork_skin">Forma de la carátula</string>
+    <string name="artwork_skin_none">Cuadrada (predeterminada)</string>
+    <string name="artwork_skin_vinyl">Disco de vinilo</string>
+    <string name="artwork_skin_cassette">Casete</string>
+    <string name="artwork_skin_tv">TV retro</string>
+    <string name="custom_background">Fondo personalizado</string>
+    <string name="custom_background_pick">Elegir imagen, GIF o video corto</string>
+    <string name="custom_background_dim">Oscurecer el fondo</string>
+    <string name="custom_background_remove">Quitar el fondo</string>
+    <string name="custom_background_invalid">No se puede usar ese archivo (imágenes, GIF y videos de hasta 60 MB)</string>
+    <string name="custom_background_trim">Elige la parte del video que se repite</string>
+    <string name="custom_background_trim_range">Repetir de %1$s a %2$s</string>
+</resources>

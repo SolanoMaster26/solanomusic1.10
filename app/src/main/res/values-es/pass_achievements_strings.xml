@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pass_ach_header">Logros</string>
+    <string name="pass_ach_footer">Las insignias se ganan con lo que escuchas en este dispositivo y se quedan en él. Una vez ganada, la insignia se conserva.</string>
+    <string name="pass_ach_genres_off">Las insignias de géneros necesitan los géneros de Replay activados.</string>
+    <string name="pass_ach_unlocked">Insignia desbloqueada: %1$s</string>
+    <string name="pass_ach_streak_now">Racha actual</string>
+    <plurals name="pass_ach_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="pass_ach_streak_title">Racha de %1$d días</string>
+    <string name="pass_ach_streak_desc">Escucha al menos un minuto al día, %1$d días seguidos.</string>
+    <string name="pass_ach_genres_title">%1$d géneros</string>
+    <string name="pass_ach_genres_desc">Escucha artistas de %1$d géneros distintos.</string>
+    <string name="pass_ach_explorer_title">%1$d géneros nuevos en un mes</string>
+    <string name="pass_ach_explorer_desc">Descubre %1$d géneros que no habías escuchado, en un solo mes.</string>
+    <plurals name="pass_ach_albums_title">
+        <item quantity="one">%1$d álbum completo</item>
+        <item quantity="other">%1$d álbumes completos</item>
+    </plurals>
+    <string name="pass_ach_albums_desc">Un álbum cuenta cuando has escuchado %1$d canciones distintas de él.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_extra_01">Galaxy</string>
+    <string name="app_icon_extra_02">Starry night</string>
+    <string name="app_icon_extra_03">Orange</string>
+    <string name="app_icon_extra_04">Minecraft</string>
+    <string name="app_icon_extra_05">Neon</string>
+    <string name="app_icon_extra_06">Blue circle</string>
+    <string name="app_icon_extra_07">Pink circle</string>
+    <string name="app_icon_extra_08">Mascot</string>
+    <string name="app_icon_extra_09">CR7</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_lyrics_title">Letra en pantalla de bloqueo</string>
+    <string name="lock_lyrics_subtitle">Abre una página negra con la letra sincronizada. Sigue visible al bloquear el teléfono, y la pantalla queda encendida mientras suena una canción.</string>
+    <string name="lock_lyrics_none">No hay letra sincronizada para esta canción</string>
+    <string name="lock_lyrics_auto_title">Abrir la letra al bloquear</string>
+    <string name="lock_lyrics_auto_subtitle">Si hay música, la letra aparece sola, con poco brillo como un Always On Display. Necesita «mostrar sobre otras apps».</string>
+</resources>

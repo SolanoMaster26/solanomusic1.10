@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish: theme hub strings (tabs, catalog, editor) -->
+<resources>
+    <string name="theme_tab_mine">Mis temas</string>
+    <string name="theme_tab_download">Descargar</string>
+    <string name="theme_tab_edit">Personalizar</string>
+    <string name="theme_catalog_refresh">Actualizar</string>
+    <string name="theme_catalog_failed">No se pudo cargar el catálogo: %1$s</string>
+    <string name="theme_catalog_empty">No hay temas en el catálogo todavía.</string>
+    <string name="theme_catalog_install">Descargar e instalar</string>
+    <string name="theme_catalog_installed">Tema instalado: %1$s</string>
+    <string name="theme_edit_name">Nombre</string>
+    <string name="theme_edit_author">Autor</string>
+    <string name="theme_edit_dark">Tema oscuro</string>
+    <string name="theme_edit_accent">Acento (#RRGGBB)</string>
+    <string name="theme_edit_background">Fondo</string>
+    <string name="theme_edit_surface">Superficie</string>
+    <string name="theme_edit_text">Texto</string>
+    <string name="theme_edit_cover_shape">Forma de carátula</string>
+    <string name="theme_edit_rotate">Girar carátula al reproducir</string>
+    <string name="theme_edit_scale">Tamaño de carátula: %1$s</string>
+    <string name="theme_edit_glow_radius">Brillo: %1$d</string>
+    <string name="theme_edit_save">Guardar e instalar tema</string>
+    <string name="theme_edit_saved">Tema guardado: %1$s</string>
+</resources>

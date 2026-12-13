@@ -423,6 +423,14 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
                 // task behind that one turns into this return, which drains the
                 // backlog without needing to reach into the executor's queue.
                 if (stopped) return@execute
+                // Anti-OOM guard: a pass decodes tens of MB of PCM, so with little
+                // heap left it is skipped rather than allowed to take the app down.
+                // Nothing is recorded, so the track is measured on a later tick
+                // once memory has been freed (a plain crossfade plays meanwhile).
+                if (lowOnHeap()) {
+                    Log.w(TAG, "Skipping analysis of $trackId: heap nearly full")
+                    return@execute
+                }
                 if (usableComplete) {
                     val outcome = analyze(trackId, analysisUri, durationSeconds)
                     val whole = outcome.analysis
@@ -1558,8 +1566,23 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
         vocals.release()
     }
 
+    /**
+     * Whether too little heap is left to start a pass. Asks for a collection
+     * first, so garbage left by the previous pass is not counted against it.
+     */
+    private fun lowOnHeap(): Boolean {
+        val runtime = Runtime.getRuntime()
+        fun free() = runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())
+        if (free() >= MIN_FREE_HEAP_BYTES) return false
+        System.gc()
+        return free() < MIN_FREE_HEAP_BYTES
+    }
+
     private companion object {
         const val TAG = "SolanoMusicTrackAnalyzer"
+
+        /** Free heap a pass needs to start: the decoded windows plus the two models' working set. */
+        const val MIN_FREE_HEAP_BYTES = 110L * 1024L * 1024L
 
         /**
          * What an unmeasured instant reads as. Below the policy's VOCAL_ACTIVE_THRESHOLD by

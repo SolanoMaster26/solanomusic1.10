@@ -1,6 +1,6 @@
 package com.music.solanomusic.ui.dj
 
-/** Sol's lines: 100 in Spanish and 100 in English. */
+/** Sol's lines: 200 in Spanish and 200 in English. */
 internal val INTRO_ES = """
 Hola, soy Sol. Arrancamos con {artista}.
 Aquí Sol. Empezamos con {cancion}.
@@ -27,6 +27,31 @@ Luz, cámara y música. Va {cancion}.
 Soy Sol, y esta primera me encanta: {cancion}.
 Se abre la pista con {artista}.
 Acomódate, que ya viene {cancion}.
+Bienvenido a la cabina. Abrimos con {artista}.
+Sol al micrófono. La noche arranca con {cancion}.
+Que suene lo bueno, empezando por {artista}.
+Primera pista de la tanda: {cancion}.
+Ajusta los audífonos, que empieza {artista}.
+Hoy la selección corre por mi cuenta. Abre {cancion}.
+Se enciende la mesa de mezclas con {artista}.
+Un saludo desde la cabina. Va {cancion}.
+Conmigo no hay silencios incómodos. Va {artista}.
+Preparé algo especial. Empieza {cancion}.
+Volumen arriba y preocupaciones abajo. Suena {artista}.
+Buenas vibras garantizadas con {cancion}.
+Primer movimiento de la noche: {artista}.
+Esto es Sol, y esto es {cancion}.
+Póngase cómodo, que abre {artista}.
+Cabina abierta. Inicia {cancion}.
+Hoy tengo buen presentimiento. Empezamos con {artista}.
+Mezcla fresca, primera pista: {cancion}.
+Déjame abrir con {artista}, como se debe.
+Arrancamos suave con {cancion}.
+Sol te recibe con {artista}. Adelante.
+Un buen comienzo merece {cancion}.
+La función está por empezar. Suena {artista}.
+Tu DJ de confianza presenta {cancion}.
+Sin prisa y con estilo, abre {artista}.
 """.trim().lines()
 
 internal val FAVORITE_ES = """
@@ -55,6 +80,31 @@ Prepara la garganta, va {artista}.
 Esta siempre te acompaña: {cancion}.
 Nunca es demasiado {artista}.
 Joya de la casa: {cancion}.
+Esta ya es de la familia: {cancion}.
+Sé que {artista} te mueve algo por dentro.
+Con {cancion} no hace falta decir más.
+Tu lista habla, y dice {artista}.
+Una que ya es parte de tu rutina: {cancion}.
+Para los que saben: {artista}.
+Esta pasó todos los filtros: {cancion}.
+Gusto probado, resultado garantizado: {artista}.
+Si hay una canción que te define, es {cancion}.
+Otra vez {artista}, y otra vez acerté.
+Directo al corazón: {cancion}.
+Tú pones el gusto, yo pongo a {artista}.
+Una de esas que se sienten en el pecho: {cancion}.
+Te conozco bien. Va {artista}.
+Oro puro de tu biblioteca: {cancion}.
+Para repetir sin culpa: {artista}.
+Tu playlist me lo pidió: {cancion}.
+Sonido de casa con {artista}.
+No fallo con {cancion}, y lo sabes.
+Aquí se canta, aquí se baila: {artista}.
+Una joya que ya brilla en tu historial: {cancion}.
+Esta es de las tuyas, de {artista}.
+Cuando suena {cancion}, el día mejora.
+Con {artista} voy sobre seguro.
+Premio a tu buen gusto: {cancion}.
 """.trim().lines()
 
 internal val FORGOTTEN_ES = """
@@ -83,6 +133,31 @@ Qué tal un poco de {artista}, como antes.
 Esta merecía otra oportunidad: {cancion}.
 Del fondo de la memoria, {artista}.
 Sorpresa del pasado: {cancion}.
+Esta andaba perdida en tu biblioteca: {cancion}.
+Un vistazo atrás con {artista}.
+Hay canciones que esperan su turno. Hoy: {cancion}.
+Busqué en el fondo del cajón y salió {artista}.
+Tenía ganas de volver a oír {cancion}.
+Una vieja amiga regresa: {cancion}.
+{artista} estaba esperando su momento.
+Nostalgia a la carta: {cancion}.
+Hacía falta un poco de {artista}, ¿no crees?
+Revivimos una de tus viejas rutinas: {cancion}.
+Algo se movió en el archivo: {artista}.
+Un clásico personal vuelve: {cancion}.
+Le sacudo el polvo a {artista}.
+Esta merece volver a escucharse: {cancion}.
+Te debía esta de {artista}.
+Un recuerdo con melodía: {cancion}.
+No sé tú, pero yo extrañaba a {artista}.
+Rebobinamos hasta {cancion}.
+De tu pasado reciente, con cariño: {artista}.
+Reaparece {cancion} sin avisar.
+Tu historial guarda tesoros como {artista}.
+Se abre el baúl de los recuerdos: {cancion}.
+Una de esas que uno olvida y luego ama: {artista}.
+Regresa a escena {cancion}.
+Para los que saben volver: {artista}.
 """.trim().lines()
 
 internal val OTHER_ES = """
@@ -111,6 +186,31 @@ Damos la bienvenida a {artista}.
 Esto pide volumen: {cancion}.
 Y ahora, con ustedes, {artista}.
 Continuamos el recorrido con {cancion}.
+Un cambio de aire con {cancion}.
+Ahora le toca a {artista}, a ver cómo cae.
+Sin prisa, pero sin pausa: {cancion}.
+Te propongo esto: {artista}.
+La mezcla sigue, y viene {cancion}.
+Algo diferente para el oído: {artista}.
+Giro suave hacia {cancion}.
+Dale una oportunidad a {artista}.
+Sigue la ruta con {cancion}.
+Mi elección del momento: {artista}.
+Una más para el camino: {cancion}.
+Cambiamos de escenario con {artista}.
+Esto va con el ánimo de ahora: {cancion}.
+Escucha con atención a {artista}.
+Un respiro con {cancion}.
+Puede que te sorprenda {artista}.
+Lo siguiente en la lista es {cancion}.
+Ambiente nuevo, mismo estilo: {artista}.
+Esta entra bien en cualquier momento: {cancion}.
+Sube un poquito, que viene {artista}.
+Otro capítulo de la tanda: {cancion}.
+Hagamos espacio para {artista}.
+Aquí entra {cancion}, sin pedir permiso.
+Vamos con calma hacia {artista}.
+Atento al siguiente giro: {cancion}.
 """.trim().lines()
 
 internal val INTRO_EN = """
@@ -139,6 +239,31 @@ Ready, set, music: {cancion}.
 It's Sol, and I love this opener: {cancion}.
 The floor is open with {artista}.
 Lean back, here comes {cancion}.
+Welcome to the booth. We open with {artista}.
+Sol on the mic. The night starts with {cancion}.
+Let the good stuff roll, beginning with {artista}.
+First track of the set: {cancion}.
+Adjust those headphones, {artista} is up first.
+Selection's on me today. Opening with {cancion}.
+The mixing desk lights up with {artista}.
+Greetings from the booth. Here's {cancion}.
+No awkward silences on my watch. Here's {artista}.
+I prepared something special. It begins with {cancion}.
+Volume up, worries down. It's {artista}.
+Good vibes guaranteed with {cancion}.
+First move of the night: {artista}.
+This is Sol, and this is {cancion}.
+Make yourself comfortable, {artista} opens.
+Booth is open. Starting with {cancion}.
+I've got a good feeling today. Starting with {artista}.
+Fresh mix, first track: {cancion}.
+Let me open properly with {artista}.
+Easy does it, starting with {cancion}.
+Sol welcomes you with {artista}. Come on in.
+A good start deserves {cancion}.
+The show is about to begin. It's {artista}.
+Your trusted DJ presents {cancion}.
+No rush, plenty of style. {artista} opens.
 """.trim().lines()
 
 internal val FAVORITE_EN = """
@@ -167,6 +292,31 @@ Warm up that voice for {artista}.
 Your trusty companion: {cancion}.
 There's no such thing as too much {artista}.
 A house gem: {cancion}.
+This one's family now: {cancion}.
+I know {artista} moves something in you.
+With {cancion}, no more words needed.
+Your list speaks, and it says {artista}.
+One that's part of your routine: {cancion}.
+For those in the know: {artista}.
+This one passed every filter: {cancion}.
+Proven taste, guaranteed result: {artista}.
+If one song defines you, it's {cancion}.
+{artista} again, and I got it right again.
+Straight to the heart: {cancion}.
+You bring the taste, I bring {artista}.
+One you feel in your chest: {cancion}.
+I know you well. Here's {artista}.
+Pure gold from your library: {cancion}.
+Replay without guilt: {artista}.
+Your playlist asked for it: {cancion}.
+Home sound with {artista}.
+I never miss with {cancion}, and you know it.
+Sing here, dance here: {artista}.
+A gem already shining in your history: {cancion}.
+This one's yours, by {artista}.
+When {cancion} plays, the day gets better.
+I'm on safe ground with {artista}.
+A reward for your good taste: {cancion}.
 """.trim().lines()
 
 internal val FORGOTTEN_EN = """
@@ -195,6 +345,31 @@ Some {artista}, just like before.
 This deserved another shot: {cancion}.
 From the back of your memory, {artista}.
 Blast from the past: {cancion}.
+This one was lost in your library: {cancion}.
+A look back with {artista}.
+Some songs wait their turn. Today: {cancion}.
+I dug into the drawer and found {artista}.
+I felt like hearing {cancion} again.
+An old friend returns: {cancion}.
+{artista} was waiting for the right moment.
+Nostalgia on demand: {cancion}.
+We needed a little {artista}, don't you think?
+Reviving one of your old routines: {cancion}.
+Something stirred in the archive: {artista}.
+A personal classic returns: {cancion}.
+Dusting off {artista}.
+This one deserves another listen: {cancion}.
+I owed you this one by {artista}.
+A memory with a melody: {cancion}.
+Not sure about you, but I missed {artista}.
+Rewinding all the way to {cancion}.
+From your recent past, with love: {artista}.
+{cancion} reappears without warning.
+Your history keeps treasures like {artista}.
+Opening the memory chest: {cancion}.
+One of those you forget and then love: {artista}.
+{cancion} returns to the stage.
+For those who know how to come back: {artista}.
 """.trim().lines()
 
 internal val OTHER_EN = """
@@ -223,5 +398,30 @@ Let's welcome {artista}.
 This one asks for volume: {cancion}.
 And now, ladies and gentlemen, {artista}.
 The ride continues with {cancion}.
+A change of air with {cancion}.
+Now it's {artista}'s turn, let's see how it lands.
+No hurry, no pause: {cancion}.
+Here's my proposal: {artista}.
+The mix goes on, and here comes {cancion}.
+Something different for the ear: {artista}.
+Smooth turn into {cancion}.
+Give {artista} a chance.
+The route continues with {cancion}.
+My pick of the moment: {artista}.
+One more for the road: {cancion}.
+Changing scenery with {artista}.
+This fits the mood right now: {cancion}.
+Listen closely to {artista}.
+A breather with {cancion}.
+{artista} might surprise you.
+Next on the list is {cancion}.
+New atmosphere, same style: {artista}.
+This one fits any moment: {cancion}.
+Turn it up a little, {artista} is coming.
+Another chapter of the set: {cancion}.
+Let's make room for {artista}.
+Here comes {cancion}, no permission asked.
+Easy now, heading to {artista}.
+Watch for the next turn: {cancion}.
 """.trim().lines()
 

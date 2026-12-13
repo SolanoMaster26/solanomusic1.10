@@ -23,12 +23,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -36,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,7 +93,10 @@ internal fun tr(es: String, en: String): String = if (Locale.getDefault().langua
 // Tunables.
 private const val DUCK = 0.25f              // music volume (times its own) while Sol talks
 private const val BLOCK_SIZE = 4            // songs per block
-private const val TALK_CHANCE = 0.75f       // chance of a line over each song after the first of a block
+private const val MOOD_CHANCE = 0.65f       // chance that a generic line comes from the chosen personality
+private const val SPECIAL_CHANCE = 0.3f     // chance of a line about the day (holiday, weekend...) when there is one
+private const val NAME_CHANCE = 0.15f       // chance of a line that uses the person's name, when one is set
+private const val PAUSE_MIN_MS = 60_000L    // a pause at least this long earns a line when playing resumes
 private const val SKIP_MS = 30_000L         // leaving a song before this counts as a skip
 private const val SKIP_STREAK = 3           // skips in a row that make Sol change course
 private const val SKIP_MEMORY_MS = 14L * 24 * 60 * 60 * 1000
@@ -117,6 +125,7 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
 
     var askFish by mutableStateOf(false)
     var askRequest by mutableStateOf(false)
+    var askStyle by mutableStateOf(false)
     val fish = FishVoice(context)
 
     var controller: MediaController? = null
@@ -153,9 +162,78 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
 
     private val statePrefs by lazy { context.getSharedPreferences("sol_dj_state", Context.MODE_PRIVATE) }
 
+    /** Sol's personality and how much it talks; both are remembered between sessions. */
+    var mood by mutableStateOf(SolMood.fromKey(statePrefs.getString("mood", null)))
+        private set
+    var chatter by mutableStateOf(SolChatter.fromKey(statePrefs.getString("chatter", null)))
+        private set
+
+    fun chooseMood(value: SolMood) {
+        mood = value
+        statePrefs.edit().putString("mood", value.key).apply()
+    }
+
+    fun chooseChatter(value: SolChatter) {
+        chatter = value
+        statePrefs.edit().putString("chatter", value.key).apply()
+    }
+
+    /** The regular lines, or now and then the lines of the chosen personality. */
+    private fun moodOr(regular: List<String>): List<String> {
+        if (mood == SolMood.NORMAL || Random.nextFloat() >= MOOD_CHANCE) return regular
+        return moodLines(mood, english) ?: regular
+    }
+
+    /** What Sol calls the person; empty when not set. */
+    var userName by mutableStateOf(statePrefs.getString("name", "").orEmpty())
+        private set
+
+    fun chooseName(value: String) {
+        userName = value.take(30)
+        statePrefs.edit().putString("name", userName.trim()).apply()
+    }
+
+    private var sessionStart = 0L
+    private var hoursSaid = 0
+    private var pausedAt = 0L
+    private var leaving = false
+
+    /** Without a name set, lines that use one are left out. */
+    private fun usable(options: List<String>): List<String> =
+        if (userName.isBlank()) options.filter { "{nombre}" !in it }.ifEmpty { options } else options
+
+    /** A line with no song in it, for the goodbye and for when playing resumes. */
+    private fun plain(options: List<String>): String {
+        val pool = usable(options)
+        val template = pool.filter { it !in usedPhrases }.ifEmpty { pool }.random()
+        usedPhrases.addLast(template)
+        while (usedPhrases.size > 40) usedPhrases.removeFirst()
+        return template.replace("{nombre}", userName.trim())
+    }
+
+    /** Lines about today (holidays, weekend, Monday, Friday), or null on an ordinary day. */
+    private fun specialLines(): List<String>? {
+        val c = Calendar.getInstance()
+        val month = c.get(Calendar.MONTH)
+        val day = c.get(Calendar.DAY_OF_MONTH)
+        return when {
+            month == Calendar.DECEMBER && day in 24..25 -> lists(CHRISTMAS_ES, CHRISTMAS_EN)
+            (month == Calendar.DECEMBER && day == 31) || (month == Calendar.JANUARY && day == 1) ->
+                lists(NEWYEAR_ES, NEWYEAR_EN)
+            month == Calendar.FEBRUARY && day == 14 -> lists(VALENTINE_ES, VALENTINE_EN)
+            else -> when (c.get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> lists(MONDAY_ES, MONDAY_EN)
+                Calendar.FRIDAY -> lists(FRIDAY_ES, FRIDAY_EN)
+                Calendar.SATURDAY, Calendar.SUNDAY -> lists(WEEKEND_ES, WEEKEND_EN)
+                else -> null
+            }
+        }
+    }
+
     fun toggle() {
         if (active) {
-            stop()
+            // A second tap while Sol is saying goodbye cuts it short.
+            if (leaving) stop() else goodbye()
             return
         }
         // A fresh engine each time, so a voice just downloaded is seen.
@@ -201,9 +279,30 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
         )
     }
 
+    /** Says a short goodbye with the music turned down, then turns Sol off. */
+    private fun goodbye() {
+        leaving = true
+        job?.cancel()
+        lineJob?.cancel()
+        clearPrepared()
+        val text = plain(lists(BYE_ES, BYE_EN))
+        job = scope.launch {
+            try {
+                val spoken = withTimeoutOrNull(4_000) { prepare(text, "bye") } ?: Spoken(text, null)
+                deliver(spoken, resume = true)
+            } finally {
+                leaving = false
+                if (active) stop()
+            }
+        }
+    }
+
     private fun start() {
         active = true
         skipStreak = 0
+        sessionStart = System.currentTimeMillis()
+        hoursSaid = 0
+        pausedAt = 0L
         sessionArtists.clear()
         // A request made while Sol was off is the first thing it plays.
         val pending = pendingRequest.takeIf { System.currentTimeMillis() - pendingAt < 120_000 }
@@ -538,10 +637,12 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
     private fun artistKey(song: Song): String = song.artist.trim().lowercase()
 
     private fun phrase(options: List<String>, song: Song, n: Long = 0, tiempo: String = ""): String {
-        val template = options.filter { it !in usedPhrases }.ifEmpty { options }.random()
+        val pool = usable(options)
+        val template = pool.filter { it !in usedPhrases }.ifEmpty { pool }.random()
         usedPhrases.addLast(template)
         while (usedPhrases.size > 40) usedPhrases.removeFirst()
         return template
+            .replace("{nombre}", userName.trim())
             .replace("{artista}", song.artist)
             .replace("{cancion}", song.title)
             .replace("{n}", n.toString())
@@ -567,6 +668,14 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
         }
         val now = System.currentTimeMillis()
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        // An hour (or two, or three) of listening together gets a line of its own, once.
+        val hoursIn = ((now - sessionStart) / TimeUnit.HOURS.toMillis(1)).toInt()
+        if (sessionStart > 0 && hoursIn > hoursSaid) {
+            hoursSaid = hoursIn
+            val spent = if (hoursIn == 1) tr("una hora", "one hour") else tr("$hoursIn horas", "$hoursIn hours")
+            return phrase(lists(SESSION_ES, SESSION_EN), song, 0, spent)
+        }
+        val special = specialLines()
         val list: List<String>
         var n = 0L
         var tiempo = ""
@@ -583,10 +692,12 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
                 tiempo = ago(now - entry.last)
                 list = if (Random.nextBoolean()) lists(LONG_AGO_ES, LONG_AGO_EN) else lists(FORGOTTEN_ES, FORGOTTEN_EN)
             }
+            special != null && Random.nextFloat() < SPECIAL_CHANCE -> list = special
             (hour >= 23 || hour <= 4) && Random.nextFloat() < 0.25f -> list = lists(NIGHT_ES, NIGHT_EN)
             hour in 5..9 && Random.nextFloat() < 0.25f -> list = lists(MORNING_ES, MORNING_EN)
-            entry != null && entry.plays >= 10 -> list = lists(FAVORITE_ES, FAVORITE_EN)
-            else -> list = lists(OTHER_ES, OTHER_EN)
+            userName.isNotBlank() && Random.nextFloat() < NAME_CHANCE -> list = lists(NAME_ES, NAME_EN)
+            entry != null && entry.plays >= 10 -> list = moodOr(lists(FAVORITE_ES, FAVORITE_EN))
+            else -> list = moodOr(lists(OTHER_ES, OTHER_EN))
         }
         return phrase(list, song, n, tiempo)
     }
@@ -595,7 +706,7 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
     private fun prefetch(index: Int) {
         val id = order.getOrNull(index) ?: return
         if (id in prepared || id in silent) return
-        if (Random.nextFloat() > TALK_CHANCE) {
+        if (Random.nextFloat() > chatter.chance) {
             silent.add(id)
             return
         }
@@ -665,6 +776,27 @@ class SolDj private constructor(private val context: Context) : Player.Listener 
         } else if (started) {
             // Past the block: keep going. Anything else means the person chose other music.
             if (heard.size >= block.size) next(first = false) else stop()
+        }
+    }
+
+    /** A line when the person comes back after a pause. Pauses the system or Sol itself makes are ignored. */
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        if (!active || leaving || talking || pausedByUs) return
+        if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) return
+        val now = System.currentTimeMillis()
+        if (!playWhenReady) {
+            pausedAt = now
+            return
+        }
+        val gap = if (pausedAt > 0) now - pausedAt else 0L
+        pausedAt = 0L
+        if (gap < PAUSE_MIN_MS || chatter == SolChatter.OFF || Random.nextBoolean()) return
+        val text = plain(lists(RESUME_ES, RESUME_EN))
+        lineJob?.cancel()
+        lineJob = scope.launch {
+            val spoken = withTimeoutOrNull(4_000) { prepare(text, "resume") } ?: Spoken(text, null)
+            if (!active || controller?.playWhenReady != true) return@launch
+            deliver(spoken, resume = true)
         }
     }
 
@@ -851,6 +983,53 @@ private fun RequestDialog(dj: SolDj, close: () -> Unit) {
 }
 
 @Composable
+private fun StyleDialog(dj: SolDj, close: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(tr("Estilo de Sol", "Sol's style")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = dj.userName,
+                    onValueChange = dj::chooseName,
+                    label = { Text(tr("Tu nombre (opcional)", "Your name (optional)")) },
+                    singleLine = true,
+                )
+                Text(
+                    tr("Personalidad", "Personality"),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                SolMood.values().forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { dj.chooseMood(option) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = dj.mood == option, onClick = { dj.chooseMood(option) })
+                        Text(tr(option.es, option.en))
+                    }
+                }
+                Text(
+                    tr("Cuánto habla entre canciones", "How much it talks between songs"),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                SolChatter.values().forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { dj.chooseChatter(option) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = dj.chatter == option, onClick = { dj.chooseChatter(option) })
+                        Text(tr(option.es, option.en))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text(tr("Listo", "Done")) } },
+    )
+}
+
+@Composable
 fun SolDjButton(dj: SolDj, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     // Looked up by name, so it does not depend on the package the R class lives in. 0 = no picture.
@@ -902,12 +1081,16 @@ fun SolDjButton(dj: SolDj, modifier: Modifier = Modifier) {
             IconButton(onClick = { dj.askRequest = true }, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Default.Search, contentDescription = tr("Pedirle a Sol", "Ask Sol"))
             }
+            IconButton(onClick = { dj.askStyle = true }, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Default.Face, contentDescription = tr("Estilo de Sol", "Sol's style"))
+            }
             IconButton(onClick = { dj.askFish = true }, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Default.Settings, contentDescription = tr("Voz de Sol", "Sol's voice"))
             }
         }
     }
     if (dj.askRequest) RequestDialog(dj) { dj.askRequest = false }
+    if (dj.askStyle) StyleDialog(dj) { dj.askStyle = false }
     if (dj.askFish) FishDialog(dj.fish) { dj.askFish = false }
     if (dj.askVoice) {
         AlertDialog(

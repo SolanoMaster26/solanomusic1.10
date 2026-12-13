@@ -63,6 +63,20 @@ class SolanoMusicApplication : Application(), SingletonImageLoader.Factory, Conf
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
 
+    // Anti-OOM: when Android says memory is short, drop the cover cache
+    // (it reloads from disk) instead of waiting for the heap to fill.
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            SingletonImageLoader.get(this).memoryCache?.clear()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        SingletonImageLoader.get(this).memoryCache?.clear()
+    }
+
     @OptIn(UnstableApi::class)
     @kotlin.OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate() {

@@ -88,6 +88,7 @@
 
     <application
         android:name=".SolanoMusicApplication"
+        android:largeHeap="true"
         android:allowBackup="true"
         android:appCategory="audio"
         android:usesCleartextTraffic="false"

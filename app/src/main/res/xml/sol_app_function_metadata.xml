@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Sol is the music DJ. For music requests, call tellSol with the style, mood, song, or correction. Sol keeps the requested style active until the user changes it."
+    appfn:displayDescription="Ask Sol to play music, change the mood, skip a song, or remember a favorite." />

@@ -3,11 +3,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Sol, the DJ: needed from Android 11 to reach the text-to-speech engine. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- Sol's hands-free mode listens through the phone's speech recognizer. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
     <!-- Tells Wi-Fi from mobile data, so the matching quality ceiling applies. -->
@@ -817,6 +822,10 @@
             android:name=".download.PlaylistSyncApproval"
             android:exported="false" />
 
+        <receiver
+            android:name=".data.cats.NekoCollectReceiver"
+            android:exported="false" />
+
         <!--
           WorkManager comes up on first use instead of at every launch, since the
           one thing using it is a setting that is off by default.
@@ -967,6 +976,34 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <property
+            android:name="android.app.appfunctions.app_metadata"
+            android:resource="@xml/sol_app_function_metadata" />
+
+        <service
+            android:name=".ai.SolAppFunctionService"
+            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
+            android:exported="true"
+            tools:targetApi="36">
+            <property
+                android:name="android.app.appfunctions.schema"
+                android:value="app_functions_schema.xsd" />
+            <property
+                android:name="android.app.appfunctions.v2"
+                android:value="sol_app_function_service.xml" />
+            <intent-filter>
+                <action android:name="android.app.appfunctions.AppFunctionService" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".ui.dj.SolListenActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 
 </manifest>

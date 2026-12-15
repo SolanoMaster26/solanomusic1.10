@@ -227,6 +227,8 @@ fun PassScreen(
             )
         }
         PassAchievements()
+        NekoCollectionSection()
+        SharedStreaksSection()
     }
 
     if (editing) {

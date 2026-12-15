@@ -121,6 +121,12 @@ Eso está hecho. Va {artista}.
 Como mandes. Abre {cancion}.
 Anotado. Suena {artista}.
 A tus órdenes. Arrancamos con {cancion}.
+Va, nos quedamos en ese estilo. Arranca {cancion}.
+Elegí {cancion} porque va con lo que pediste.
+Te sigo poniendo de ese tipo. Abre {artista}.
+Primero tus fuentes; si se acaban, busco algo que combine.
+Queda claro: {cancion}, y seguimos por ahí.
+Listo, esta tiene el ambiente que pediste: {cancion}.
 """.trim().lines()
 
 internal val REQUEST_EN = """
@@ -130,4 +136,10 @@ Consider it done. Here's {artista}.
 You got it. Opening with {cancion}.
 Noted. Playing {artista}.
 At your service. We start with {cancion}.
+Got it, we'll stay with that style. Starting with {cancion}.
+I picked {cancion} because it fits what you asked for.
+I'll keep playing this kind of music. Here's {artista}.
+I'll start with your sources, then find something that fits.
+Understood: {cancion}, and we'll keep that direction.
+This one fits the mood you asked for: {cancion}.
 """.trim().lines()

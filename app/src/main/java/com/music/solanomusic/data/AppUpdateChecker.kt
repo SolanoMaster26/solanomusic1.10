@@ -342,9 +342,15 @@ object AppUpdateChecker {
     private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)
 
     private fun parseVersion(raw: String): ParsedVersion {
-        val dash = raw.indexOf('-')
-        val base = if (dash >= 0) raw.substring(0, dash) else raw
-        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0)
+        // Release names may carry readable text after the numeric version, e.g.
+        // "10.3 Rev4 7up". Compare only the leading dotted numbers; treating
+        // the whole second component as an integer made "10.3 Rev4 7up" become
+        // 10.0 and incorrectly offered older 10.1 releases as updates.
+        val match = Regex("^\\s*[vV]?(\\d+(?:\\.\\d+)*)(.*)$").matchEntire(raw.trim())
+            ?: return ParsedVersion(listOf(0), false)
+        val parts = match.groupValues[1].split('.').map { it.toIntOrNull() ?: 0 }
+        val suffix = match.groupValues[2].trimStart()
+        return ParsedVersion(parts, suffix.startsWith('-'))
     }
 
     /**

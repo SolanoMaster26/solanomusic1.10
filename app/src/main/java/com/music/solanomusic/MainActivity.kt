@@ -1749,7 +1749,17 @@ private fun SolanoMusicApp(
         )
         playFrom(songs, index, source)
     }
-    val solDj = com.music.solanomusic.ui.dj.rememberSolDj(controller) { songs -> play(songs, 0) }
+    val solDj = com.music.solanomusic.ui.dj.rememberSolDj(controller) { songs ->
+        // Sol's hands-free prompt must own exactly its selected batch. The
+        // normal context queue can append the previous queue and autoplay a
+        // different song before Sol gets to ask.
+        playFrom(
+            songs,
+            0,
+            QueueSource("Sol DJ", PlaybackSourceType.QUEUE),
+            boundedContext = true,
+        )
+    }
     LaunchedEffect(player.song?.videoId) {
         if (optimisticVersionSong?.videoId == player.song?.videoId ||
             (optimisticVersionSong != null && player.song?.videoId != convertedAudioId && player.song?.videoId != convertedVideoId && player.song?.videoId != keepVideoId)
